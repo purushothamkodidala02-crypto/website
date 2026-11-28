@@ -502,18 +502,19 @@ export function ExamStructureWorkspace({
       )}
 
       {showAddBoard && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900 sm:text-base">Add Recruiting Board</h2>
             <button
               type="button"
               onClick={() => setShowAddBoard(false)}
-              className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
             >
               Close
             </button>
           </div>
           <CreateExamForm
+            embedded
             states={states.map((state) => ({ id: state.id, name: state.name, code: state.code }))}
             initialStateId={resolvedStateId}
             existingCategories={categories.map((category) => ({
@@ -526,20 +527,21 @@ export function ExamStructureWorkspace({
       )}
 
       {showAddExam && selectedCategory && (
-        <section className="rounded-2xl border border-teal-200 bg-teal-50/40 p-5 shadow-xs sm:p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-teal-200/80 pb-3">
-            <h2 className="text-sm font-bold text-teal-950 sm:text-base">
+        <section className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs sm:p-6">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-teal-100 pb-3">
+            <h2 className="min-w-0 text-sm font-bold text-teal-950 sm:text-base">
               Add Exam in {selectedCategory.name}
             </h2>
             <button
               type="button"
               onClick={() => setShowAddExam(false)}
-              className="rounded-lg border border-teal-300 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+              className="shrink-0 rounded-lg border border-teal-300 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
             >
               Close
             </button>
           </div>
           <CreateGroupForm
+            embedded
             key={selectedCategory.id}
             categories={stateCategories.map((category) => ({
               id: category.id,
@@ -562,7 +564,9 @@ export function ExamStructureWorkspace({
           <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             ref={searchInputRef}
-            type="search"
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -572,7 +576,7 @@ export function ExamStructureWorkspace({
               }
             }}
             aria-label="Search boards, exams, papers, or subjects"
-            placeholder="Quick find any board, exam, paper, or subject…"
+            placeholder="Search boards, exams, papers…"
             className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-16 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
           />
           {search && (
@@ -710,7 +714,7 @@ export function ExamStructureWorkspace({
                 role="tablist"
                 aria-label="States and regions"
                 onKeyDown={(e) => handleTabKeyDown(e, states, resolvedStateId, handleSelectState)}
-                className="admin-tablist admin-tablist-no-underline items-center gap-1.5"
+                className="admin-tablist admin-tablist-no-underline admin-tablist-wrap-mobile items-center gap-1.5"
               >
                 {states.map((state) => {
                   const active = state.id === resolvedStateId;
@@ -751,7 +755,7 @@ export function ExamStructureWorkspace({
                   role="tablist"
                   aria-label={`Recruiting boards in ${selectedState?.name ?? "selected state"}`}
                   onKeyDown={(e) => handleTabKeyDown(e, stateCategories, resolvedCategoryId, handleSelectBoard)}
-                  className="admin-tablist admin-tablist-no-underline items-center gap-2"
+                  className="admin-tablist admin-tablist-no-underline admin-tablist-wrap-mobile items-center gap-2"
                 >
                   {stateCategories.map((category) => {
                     const active = resolvedCategoryId === category.id;
@@ -799,11 +803,11 @@ export function ExamStructureWorkspace({
               className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-6">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <h2 className="text-base font-black text-slate-900 sm:text-lg">
                     {selectedCategory.name}
                   </h2>
-                  <span className="whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                  <span className="break-all rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
                     /{selectedCategory.slug}
                   </span>
                   <span className="whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
@@ -812,7 +816,7 @@ export function ExamStructureWorkspace({
                   <Status active={selectedCategory.isActive} compact />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
                   {boardExams.length > 0 && (
                     <button
                       type="button"
@@ -935,7 +939,7 @@ function ExamBranch({
       }`}
     >
       {/* Accordion Header (heading wraps toggle button cleanly per WCAG accordion semantics) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+      <div className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <h3 className="min-w-0 flex-1">
             <button
@@ -961,27 +965,25 @@ function ExamBranch({
                   </span>
                   <Status active={exam.isActive} compact />
                   {contextBadge && (
-                    <span className="whitespace-nowrap rounded bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800 border border-teal-200/70">
+                    <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800 border border-teal-200/70">
                       {contextBadge}
                     </span>
                   )}
                 </span>
 
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
-                  <span className="font-mono text-[11px] text-slate-400">/{exam.slug}</span>
-                  <span aria-hidden="true" className="text-slate-300">&middot;</span>
+                <span className="mt-0.5 block font-mono text-[11px] text-slate-400 break-all">
+                  /{exam.slug}
+                </span>
+
+                <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
                   {specializations.length > 0 && (
-                    <>
-                      <span className="whitespace-nowrap font-semibold text-amber-800">
-                        {plural(specializations.length, "Specialisation")}
-                      </span>
-                      <span aria-hidden="true" className="text-slate-300">&middot;</span>
-                    </>
+                    <span className="whitespace-nowrap font-semibold text-amber-800">
+                      {plural(specializations.length, "Specialisation")}
+                    </span>
                   )}
                   <span className="whitespace-nowrap font-semibold text-sky-800">
                     {plural(papers.length, "Paper")}
                   </span>
-                  <span aria-hidden="true" className="text-slate-300">&middot;</span>
                   <span className="whitespace-nowrap font-semibold text-teal-800">
                     {plural(totalSubjects, "Subject")}
                   </span>
@@ -1004,7 +1006,7 @@ function ExamBranch({
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 pl-8 sm:pl-0">
+        <div className="flex w-full flex-wrap items-center gap-2 pl-[34px] sm:w-auto sm:shrink-0 sm:pl-0">
           {onJumpToBoard && (
             <button
               type="button"
@@ -1027,7 +1029,7 @@ function ExamBranch({
 
       {/* Lazy-Mounted Hierarchy Details */}
       {isOpen && (
-        <div className="space-y-3 border-t border-slate-100 bg-[#f8fbfb] p-4 sm:p-5">
+        <div className="space-y-3 border-t border-slate-100 bg-[#f8fbfb] p-3 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
             <div className="flex flex-wrap items-center gap-2">
               {(specializations.length > 0 || allPapers.length > 0) && (
@@ -1099,7 +1101,7 @@ function ExamBranch({
                     key={specialization.id}
                     className="overflow-hidden rounded-xl border border-teal-100 bg-white shadow-2xs"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 bg-teal-50/35 px-3.5 py-2.5">
+                    <div className="flex flex-col gap-2.5 bg-teal-50/35 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <button
                         type="button"
                         onClick={() =>
@@ -1109,28 +1111,28 @@ function ExamBranch({
                           }))
                         }
                         aria-expanded={specOpen}
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                        className="flex w-full min-w-0 items-start gap-2 text-left sm:flex-1 sm:items-center"
                       >
                         <IconChevronRight
-                          className={`h-3.5 w-3.5 shrink-0 text-teal-800 transition ${
+                          className={`mt-1 h-3.5 w-3.5 shrink-0 text-teal-800 transition sm:mt-0 ${
                             specOpen ? "rotate-90" : ""
                           }`}
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-bold text-slate-900 break-words">
                               {specialization.name}
                             </span>
                             <Status active={specialization.isActive} compact />
                           </div>
-                          <p className="text-xs text-slate-500">
+                          <p className="mt-0.5 text-xs text-slate-500">
                             {plural(specPapers.length, "Paper")} &middot;{" "}
                             {plural(specSubjectsCount, "Subject")}
                           </p>
                         </div>
                       </button>
 
-                      <div className="flex items-center gap-2.5 shrink-0">
+                      <div className="flex w-full flex-wrap items-center justify-between gap-2 pl-5 sm:w-auto sm:justify-end sm:pl-0 sm:shrink-0">
                         <button
                           type="button"
                           onClick={() =>
@@ -1157,7 +1159,7 @@ function ExamBranch({
                     </div>
 
                     {specOpen && (
-                      <div className="space-y-2 border-t border-teal-100 bg-[#fbfdfd] p-3">
+                      <div className="space-y-2 border-t border-teal-100 bg-[#fbfdfd] p-2.5 sm:p-3">
                         {specPapers.length === 0 ? (
                           <p className="rounded-lg border border-dashed border-slate-200 bg-white p-3 text-xs text-slate-500">
                             No papers in this specialisation yet.
@@ -1220,9 +1222,9 @@ function PaperBranch({
   const subjectsHref = `/admin/subjects?category=${categoryId}&exam=${examId}&specialization=${specializationId ?? ""}&paper=${paper.id}`;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="min-w-0">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm font-bold text-slate-900 break-words">{paper.name}</h4>
             <Status active={paper.isActive} compact />
@@ -1232,7 +1234,7 @@ function PaperBranch({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {subjects.length > 0 && (
             <button
               type="button"

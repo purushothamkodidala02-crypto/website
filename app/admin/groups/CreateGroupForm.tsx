@@ -10,10 +10,10 @@ import { SpecializationPapersInput } from "./SpecializationPapersInput";
 
 type CategoryOption = { id: string; name: string };
 type ExistingExam = { id: string; categoryId: string; name: string; slug: string };
-type CreateGroupFormProps = { categories: CategoryOption[]; existingExams: ExistingExam[]; initialCategoryId?: string; onExamCategoryChange?: (examId: string) => void };
+type CreateGroupFormProps = { categories: CategoryOption[]; existingExams: ExistingExam[]; initialCategoryId?: string; onExamCategoryChange?: (examId: string) => void; embedded?: boolean };
 const initialState: CreateGroupState = { success: false, message: "" };
 
-export function CreateGroupForm({ categories, existingExams, initialCategoryId = "", onExamCategoryChange }: CreateGroupFormProps) {
+export function CreateGroupForm({ categories, existingExams, initialCategoryId = "", onExamCategoryChange, embedded = false }: CreateGroupFormProps) {
   const [state, formAction, pending] = useActionState(createGroup, initialState);
   const [examId, setExamId] = useState(initialCategoryId);
   const [name, setName] = useState("");
@@ -41,11 +41,13 @@ export function CreateGroupForm({ categories, existingExams, initialCategoryId =
     return () => document.removeEventListener("mousedown", closeWhenClickingAway);
   }, []);
 
+  const Wrapper = embedded ? "div" : "section";
+
   return (
-    <section className="mt-8 rounded-2xl border bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold">Add Exam</h2>
-      <p className="mt-1 text-sm text-slate-600">Create the Exam, then add optional Specialisations and the Papers under each one. Nothing is pre-defined.</p>
-      <form action={formAction} className="mt-6 space-y-5">
+    <Wrapper className={embedded ? "min-w-0" : "mt-8 rounded-2xl border bg-white p-6 shadow-sm"}>
+      {!embedded && <h2 className="text-xl font-bold">Add Exam</h2>}
+      <p className={embedded ? "text-xs sm:text-sm text-slate-600" : "mt-1 text-sm text-slate-600"}>Create the Exam, then add optional Specialisations and the Papers under each one. Nothing is pre-defined.</p>
+      <form action={formAction} className={embedded ? "mt-4 space-y-5" : "mt-6 space-y-5"}>
         <label className="block text-sm font-bold">
           Recruiting Board
           <SearchableSelect name="exam_id" value={examId} onChange={chooseExamCategory} options={categories.map((category) => ({ value: category.id, label: category.name }))} placeholder="Search and choose a Recruiting Board" />
@@ -96,6 +98,6 @@ export function CreateGroupForm({ categories, existingExams, initialCategoryId =
         <button type="submit" disabled={pending || categories.length === 0 || !examId || duplicate} aria-busy={pending} className="rounded-lg bg-slate-950 px-5 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><PendingButtonContent pending={pending} pendingLabel="Creating exam…">Create Exam</PendingButtonContent></button>
         {state.message && <p aria-live="polite" className={state.success ? "text-sm font-semibold text-green-700" : "text-sm font-semibold text-red-600"}>{state.message}</p>}
       </form>
-    </section>
+    </Wrapper>
   );
 }
