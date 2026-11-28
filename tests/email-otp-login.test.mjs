@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("login screen keeps only Google sign-in while OTP backend routes remain protected", async () => {
+test("login screen keeps Google primary alongside password sign-in while OTP backend routes remain protected", async () => {
   const [login, otp, guide, migration, requestRoute, verifyRoute, callbackRoute, sender] = await Promise.all([
     read("app/login/LoginForm.tsx"),
     read("app/login/EmailOtpLoginForm.tsx"),
@@ -16,8 +16,9 @@ test("login screen keeps only Google sign-in while OTP backend routes remain pro
     read("lib/auth/custom-email-otp.ts"),
   ]);
   assert.match(login, /GoogleSignInButton/);
+  assert.match(login, /Sign in with email/);
+  assert.match(login, /PasswordInput/);
   assert.doesNotMatch(login, /EmailOtpLoginForm/);
-  assert.doesNotMatch(login, /PasswordInput/);
   assert.match(otp, /\/api\/auth\/email-otp\/request/);
   assert.match(otp, /captchaToken/);
   assert.match(otp, /\/api\/auth\/email-otp\/verify/);
