@@ -47,6 +47,9 @@ test("study viewer keys report and bookmark controls per question and keeps mobi
   assert.match(studyViewer, /ReportQuestionButton key=\{`report-\$\{currentRow\.question_id\}`\}/);
   assert.match(studyViewer, /BookmarkButton key=\{currentRow\.question_id\}/);
   assert.match(studyViewer, /hidden sm:inline-flex[\s\S]*aria-label="Question language"/);
+  assert.match(studyViewer, /flex flex-wrap items-start gap-2\.5 sm:gap-3 rounded-2xl border/);
+  assert.match(studyViewer, /flex flex-col gap-2 sm:flex-row sm:items-start/);
+  assert.doesNotMatch(studyViewer, /h-1\.5 w-1\.5 rounded-full bg-red-600/);
   assert.match(reportButton, /whitespace-nowrap/);
 });
 

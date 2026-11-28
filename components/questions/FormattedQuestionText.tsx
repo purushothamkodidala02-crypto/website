@@ -320,7 +320,7 @@ function questionLines(rawText: string) {
       "$1\n",
     )
     .replace(
-      /(?<=(?:[A-Za-z\)\]]|[\d౦-౯]{4}))(:)[ \t]*(?=(?:[1-9]|[౧-౯]|[a-hA-H]|I{1,4}|VI{0,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్))[.)]\s+[A-Za-z0-9\u0c00-\u0c7f"'])/gi,
+      /(?<=(?:[A-Za-z\u0c00-\u0c7f\)\]]|[\d౦-౯]{4}))(:)[ \t]*(?=(?:[1-9]|[౧-౯]|[a-hA-H]|I{1,4}|VI{0,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్))[.)]\s*[A-Za-z0-9\u0c00-\u0c7f"'])/gi,
       "$1\n",
     );
 
@@ -400,6 +400,25 @@ function questionLines(rawText: string) {
         /\b(?:right of|left of|next to|opposite to|neighbor of|facing|beside|between|and|or|in|with|of|for|to|the|a|an|from|by|at|is|was|are|were|మరియు|యొక్క|లో|తో|నుండి|ద్వారా)\s*$/i.test(previous) &&
         (!/^(?:\((?:[a-zA-Z\d]|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|[a-zA-Z]|I{1,4}|V|VI|i|ii|iii|iv|v|vi|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])/i.test(line) ||
           /^[A-Za-z]\.\s+/.test(line))
+      ) {
+        merged[merged.length - 1] = `${previous} ${line}`;
+      } else if (
+        previous &&
+        previous.length >= 22 &&
+        previous.trim().split(/\s+/).length >= 3 &&
+        !/[.?!:;—–\])”'"]$/.test(previous.trim()) &&
+        !isExplicitHeader(previous) &&
+        !sectionHeading.test(previous) &&
+        !passageHeaderRegex.test(previous) &&
+        !labelledSection.test(previous) &&
+        !codeDefinitionItem.test(previous) &&
+        !isExplicitHeader(line) &&
+        !sectionHeading.test(line) &&
+        !labelledSection.test(line) &&
+        !codeDefinitionItem.test(line) &&
+        !instructionStart.test(line) &&
+        !numberedSection.test(line) &&
+        !/^\(?(?:NOTE|Note|సూచన|గమనిక)\s*:/.test(line)
       ) {
         merged[merged.length - 1] = `${previous} ${line}`;
       } else {
@@ -569,6 +588,10 @@ function cleanItem(item: string, leftTitle?: string, rightTitle?: string) {
       /[.\s]*(?:నాయకులు\s*కృషి|Leaders\s*Contribution|జాబితా\s*[-–]?\s*[I1]\s*జాబితా\s*[-–]?\s*[II2]|List\s*[-–]?\s*[I1]\s*List\s*[-–]?\s*[II2])\s*$/i,
       "",
     )
+    .replace(
+      /^(\([a-zA-Z\d\u0c00-\u0c7f]+\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|V|VI|[a-zA-Z]|[ivxIVX]{1,5}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])\s*(?=[A-Za-z\u0c00-\u0c7f"'(])/,
+      "$1 ",
+    )
     .trim();
   return cleaned;
 }
@@ -578,7 +601,7 @@ function matchingListLayout(lines: string[]) {
 
   // Approach 1: Paired Rows on each line (e.g. 1. Item — A. Item or (i) Item (W) Item)
   const pairRowRegex =
-    /^((?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])\s+.*?)(?:\s*[—–-]\s*|(?<!\b(?:Thus|Therefore|Hence|So|Consequently|Because|Since|Statement|Statements)\b|కాబట్టి|కావున|అందువల్ల|అందుచేత|ప్రకారం)\s+(?=(?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])\s(?!(?:is|was|are|were|refers|means|denotes|to|represents|follows|holds|implies|indicates|stands)\b|మరియు|లేదా|తప్పు|సత్యం|నిజం|సరైనది|సరియైనది|సరికానిది|సరికాదు|కాదు|చెల్లదు|వర్తిస్తుంది)))((?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])\s+.*)$/;
+    /^((?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])(?:\s+[A-Za-z0-9\u0c00-\u0c7f"'(]|[A-Za-z\u0c00-\u0c7f"'(]).*?)(?:\s*[—–-]\s*|(?<!\b(?:Thus|Therefore|Hence|So|Consequently|Because|Since|Statement|Statements)\b|కాబట్టి|కావున|అందువల్ల|అందుచేత|ప్రకారం)\s+(?=(?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])\s(?!(?:is|was|are|were|refers|means|denotes|to|represents|follows|holds|implies|indicates|stands)\b|మరియు|లేదా|తప్పు|సత్యం|నిజం|సరైనది|సరియైనది|సరికానిది|సరికాదు|కాదు|చెల్లదు|వర్తిస్తుంది)))((?:\((?:[a-zA-Z]|\d{1,2}|[ivxIVX]{1,5}|[౦-౯]{1,2}|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)\)|(?:\d{1,2}|[౦-౯]{1,2}|I{1,4}|VI{0,2}|[a-zA-Z]|(?:ఎ|బి|సి|డి|ఈ|ఎఫ్|జి|హెచ్)|[\u0C05-\u0C39][\u0C3E-\u0C4D]?)[.)])(?:\s+[A-Za-z0-9\u0c00-\u0c7f"'(]|[A-Za-z\u0c00-\u0c7f"'(]).*)$/;
 
   const pairedIndices: number[] = [];
   const leftPairs: string[] = [];
@@ -877,23 +900,52 @@ export function FormattedQuestionText({
   if (matchingLayout) {
     const { heading, leftTitle, rightTitle, leftItems, rightItems, instruction } =
       matchingLayout;
+    const pairedRowCount = Math.min(leftItems.length, rightItems.length);
+    const useCompactPairTable =
+      leftItems.length === rightItems.length &&
+      leftItems.length >= 2 &&
+      [...leftItems, ...rightItems].every(
+        (item) =>
+          item.length <= 54 &&
+          item.split(/\s+/).every((word) => word.length <= 20),
+      );
 
     return (
       <div lang={isTelugu ? "te" : "en"} className={`@container font-medium ${isTelugu ? "font-telugu" : ""} ${className}`}>
-        <div className="space-y-2">
-          {heading.map((line, index) => <p key={`${index}-${line}`} className="font-semibold text-slate-950 leading-relaxed sm:leading-8">{line}</p>)}
+        <div className="space-y-2 [text-wrap:pretty]">
+          {heading.map((line, index) => <p key={`${index}-${line}`} className="font-normal text-slate-950 leading-relaxed sm:leading-8">{line}</p>)}
         </div>
-        <div className="mt-4 grid grid-cols-1 @[460px]:grid-cols-2 gap-3 sm:gap-4">
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 shadow-sm [overflow-wrap:anywhere]">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{leftTitle}</p>
-            <div className="space-y-2.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 break-normal">{leftItems.map((line) => renderListItem(line))}</div>
+        {useCompactPairTable ? (
+          <div className="mt-3.5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 shadow-2xs">
+            <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200 bg-slate-100/80 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600">
+              <p className="min-w-0 px-3 py-2 sm:px-4 break-words">{leftTitle}</p>
+              <p className="min-w-0 px-3 py-2 sm:px-4 break-words">{rightTitle}</p>
+            </div>
+            <div className="divide-y divide-slate-200/75 bg-white">
+              {Array.from({ length: pairedRowCount }).map((_, idx) => (
+                <div
+                  key={`pair-row-${idx}`}
+                  className="grid grid-cols-2 divide-x divide-slate-200/75 text-[13.5px] sm:text-[15px] leading-snug sm:leading-7 font-normal text-slate-900"
+                >
+                  <div className="min-w-0 px-2.5 py-2 sm:px-4 sm:py-2.5 break-words">{renderListItem(leftItems[idx])}</div>
+                  <div className="min-w-0 px-2.5 py-2 sm:px-4 sm:py-2.5 break-words">{renderListItem(rightItems[idx])}</div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 shadow-sm [overflow-wrap:anywhere]">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{rightTitle}</p>
-            <div className="space-y-2.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 break-normal">{rightItems.map((line) => renderListItem(line))}</div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 @[460px]:grid-cols-2 gap-3 sm:gap-4">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 shadow-sm break-words">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{leftTitle}</p>
+              <div className="space-y-2.5 text-[14.5px] sm:text-base leading-relaxed sm:leading-7 font-normal break-words">{leftItems.map((line) => renderListItem(line))}</div>
+            </div>
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 shadow-sm break-words">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{rightTitle}</p>
+              <div className="space-y-2.5 text-[14.5px] sm:text-base leading-relaxed sm:leading-7 font-normal break-words">{rightItems.map((line) => renderListItem(line))}</div>
+            </div>
           </div>
-        </div>
-        {instruction.length > 0 && <div className="mt-4 space-y-2 leading-relaxed sm:leading-7 text-slate-900">{instruction.map((line) => <p key={line}>{line}</p>)}</div>}
+        )}
+        {instruction.length > 0 && <div className="mt-3.5 space-y-2 font-normal leading-relaxed sm:leading-7 text-slate-900 [text-wrap:pretty]">{instruction.map((line) => <p key={line}>{line}</p>)}</div>}
       </div>
     );
   }
@@ -1129,7 +1181,7 @@ export function FormattedQuestionText({
   return (
     <div
       lang={isTelugu ? "te" : "en"}
-      className={`space-y-3 break-words ${isTelugu ? "font-telugu leading-[1.85]" : "leading-relaxed sm:leading-8"} ${className ?? ""}`}
+      className={`space-y-3 break-words [text-wrap:pretty] ${isTelugu ? "font-telugu leading-[1.85]" : "leading-relaxed sm:leading-8"} ${className ?? ""}`}
     >
       {renderBlocks()}
     </div>

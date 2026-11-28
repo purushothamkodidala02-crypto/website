@@ -185,16 +185,21 @@ export function AttemptReviewNavigator({ attemptId, rows, bookmarkedQuestionIds 
           {/* 2-Column Wide Grid on Wide Desktop (lg+), Single Column on Mobile & Split-Screen */}
           <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
             {/* Left Pane: Question Text & Options */}
-            <div className="min-w-0 lg:col-span-7 p-4 sm:p-6 lg:p-7 flex flex-col justify-between">
+            <div className="min-w-0 lg:col-span-7 p-3.5 sm:p-6 lg:p-7 flex flex-col justify-between">
               <div>
-                <div className="flex items-start gap-3 sm:gap-4">
-                  <span className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-xl bg-teal-800 text-xs sm:text-sm font-black text-white">
-                    {row.question_order}
-                  </span>
-                  <div className="min-w-0 flex-1 pt-0.5" lang={showTelugu ? "te" : "en"}>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+                  <div className="flex items-center gap-2 sm:block">
+                    <span className="grid h-7 w-7 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-lg sm:rounded-xl bg-teal-800 text-xs sm:text-sm font-black text-white">
+                      {row.question_order}
+                    </span>
+                    <span className="text-[11px] font-black uppercase tracking-wider text-teal-800 sm:hidden">
+                      {showTelugu ? `ప్రశ్న ${row.question_order}` : `Question ${row.question_order}`}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1 sm:pt-0.5" lang={showTelugu ? "te" : "en"}>
                     <FormattedQuestionText
                       text={questionText}
-                      className={`font-exam text-base sm:text-lg font-normal leading-relaxed sm:leading-8 text-slate-950 ${showTelugu ? "font-telugu" : ""}`}
+                      className={`font-exam text-[15px] sm:text-lg font-normal leading-relaxed sm:leading-8 text-slate-950 ${showTelugu ? "font-telugu" : ""}`}
                     />
                   </div>
                 </div>

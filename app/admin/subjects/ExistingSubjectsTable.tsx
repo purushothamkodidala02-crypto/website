@@ -138,11 +138,13 @@ export function ExistingSubjectsTable({
         </p>
       </div>
 
-      <div className="border-b bg-slate-50 px-6 py-5">
+      <div className="border-b bg-slate-50 px-4 py-4 sm:px-6 sm:py-5">
         <label className="block max-w-xl text-sm font-bold">
           Search existing subjects
           <input
-            type="search"
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -150,9 +152,9 @@ export function ExistingSubjectsTable({
               setSelectedIds(new Set());
               setBulkFeedback(null);
             }}
-            placeholder="For example: History or General Studies"
+            placeholder="Search subject name…"
             disabled={!paperId}
-            className="mt-2 w-full rounded-xl border px-4 py-3 font-normal disabled:cursor-not-allowed disabled:bg-slate-100"
+            className="mt-2 w-full rounded-xl border px-3.5 py-2.5 font-normal sm:px-4 sm:py-3 disabled:cursor-not-allowed disabled:bg-slate-100"
           />
         </label>
       </div>
@@ -236,7 +238,93 @@ export function ExistingSubjectsTable({
         </p>
       ) : (
         <>
-          <div className="max-h-[48rem] overflow-auto">
+          {/* Mobile stacked cards */}
+          <div className="divide-y md:hidden">
+            {visibleSubjects.length > 0 && (
+              <div className="flex items-center justify-between bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-600">
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={visibleSubjects.length > 0 && allVisibleSelected}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all visible subjects on mobile"
+                    className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                  />
+                  <span>Select all ({visibleSubjects.length})</span>
+                </label>
+                <span>{filtered.length} total</span>
+              </div>
+            )}
+            {visibleSubjects.map((subject) => {
+              const isSelected = selectedIds.has(subject.id);
+              const langLabel =
+                subject.contentLanguageMode === "bilingual"
+                  ? "English + Telugu"
+                  : subject.contentLanguageMode === "telugu"
+                    ? "Telugu only"
+                    : "English only";
+              return (
+                <div
+                  key={subject.id}
+                  className={`space-y-2.5 p-4 transition-colors ${isSelected ? "bg-teal-50/60" : "bg-white"}`}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectOne(subject.id)}
+                        aria-label={`Select subject: ${subject.name}`}
+                        className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-600">
+                            #{subject.displayOrder}
+                          </span>
+                          <p className="font-bold text-slate-900 break-words">{subject.name}</p>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500 break-all">{subject.slug}</p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        subject.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {subject.isActive ? "Available" : "Unavailable"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pl-6.5 pt-1">
+                    <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                      {langLabel}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/admin/subjects/${subject.id}/edit?fromCategory=${returnLocation.categoryId}&fromExam=${returnLocation.examId}&fromSpecialization=${returnLocation.specializationId}&fromPaper=${returnLocation.paperId}`}
+                        className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 hover:bg-teal-100"
+                      >
+                        Edit
+                      </Link>
+                      <DeleteSubjectButton
+                        subjectId={subject.id}
+                        subjectName={subject.name}
+                        onDeleted={() => {
+                          setSelectedIds((prev) => {
+                            const next = new Set(prev);
+                            next.delete(subject.id);
+                            return next;
+                          });
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden max-h-[48rem] overflow-auto md:block">
             <table className="min-w-[640px] w-full text-left text-sm">
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
@@ -325,7 +413,7 @@ export function ExistingSubjectsTable({
               </tbody>
             </table>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-slate-50 px-6 py-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-slate-50 px-4 py-3.5 text-sm sm:px-6 sm:py-4">
             <p className="text-slate-600">
               Showing {firstEntry}–{lastEntry} of {filtered.length} entries
             </p>

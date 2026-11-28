@@ -309,6 +309,20 @@ export default async function Dashboard({
     return paper && exam && state ? mockTestUrl(state.slug, exam.slug, paper.slug, test.slug) : "/mock-tests";
   };
 
+  const latestRawTitle = attemptSummary.latest_mock_test_id
+    ? (testTitles.get(attemptSummary.latest_mock_test_id) ?? "Mock test")
+    : null;
+  const parsedLatestTitle = latestRawTitle ? parseMockTestTitle(latestRawTitle) : null;
+  const latestDetailLabel = parsedLatestTitle
+    ? [
+        parsedLatestTitle.primaryTitle,
+        parsedLatestTitle.testLabel,
+        ...parsedLatestTitle.breadcrumb.slice(0, 1),
+      ]
+        .filter(Boolean)
+        .join(" › ")
+    : "No attempts yet";
+
   const metrics = [
     {
       label: "Completed attempts",
@@ -331,9 +345,7 @@ export default async function Dashboard({
         attemptSummary.latest_score !== null && attemptSummary.latest_total_marks !== null
           ? `${attemptSummary.latest_score} / ${attemptSummary.latest_total_marks}`
           : "—",
-      detail: attemptSummary.latest_mock_test_id
-        ? (testTitles.get(attemptSummary.latest_mock_test_id) ?? "Mock test")
-        : "No attempts yet",
+      detail: latestDetailLabel,
       icon: "latest" as const,
     },
   ] as const;
@@ -405,7 +417,7 @@ export default async function Dashboard({
   return (
     <main className="student-page min-h-screen bg-[#f6faf8] w-full max-w-full overflow-x-hidden">
       <PublicHeader />
-      <div className="mx-auto max-w-6xl w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-7">
+      <div className="mx-auto max-w-6xl w-full px-3.5 sm:px-6 lg:px-8 pt-4 pb-24 sm:py-8 sm:pb-12 space-y-5 sm:space-y-7">
         
         {/* Responsive Executive Header Card */}
         <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-7 shadow-xs">
@@ -459,7 +471,7 @@ export default async function Dashboard({
                 prefetch={true}
                 className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-600 bg-teal-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-teal-800 min-h-[40px] sm:min-h-[42px]"
               >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
                 <span>Find a Mock Test</span>
@@ -467,14 +479,14 @@ export default async function Dashboard({
               <Link
                 href="/dashboard/study-book"
                 prefetch={true}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/50 hover:text-red-900 min-h-[40px] sm:min-h-[42px]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/50 hover:text-red-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
               >
-                <svg className="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <svg className="h-4 w-4 shrink-0 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                 </svg>
                 <span>Mistake Book</span>
                 {mistakesCount > 0 && (
-                  <span className="ml-1 rounded-full bg-red-100 px-1.5 py-0.2 text-[10px] font-black text-red-800">
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-black leading-none text-red-800">
                     {mistakesCount}
                   </span>
                 )}
@@ -482,14 +494,14 @@ export default async function Dashboard({
               <Link
                 href="/dashboard/study-book?view=bookmarks"
                 prefetch={true}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 min-h-[40px] sm:min-h-[42px]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
               >
-                <svg className="h-4 w-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <svg className="h-4 w-4 shrink-0 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" />
                 </svg>
                 <span>Bookmarks</span>
                 {bookmarksCount > 0 && (
-                  <span className="ml-1 rounded-full bg-teal-100 px-1.5 py-0.2 text-[10px] font-black text-teal-800">
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-black leading-none text-teal-800">
                     {bookmarksCount}
                   </span>
                 )}
@@ -617,7 +629,7 @@ export default async function Dashboard({
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-teal-700">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-teal-700">
                       Exam Readiness &amp; Cut-Off Predictor
                     </p>
                     <h2 className="mt-0.5 text-base sm:text-lg font-black text-slate-950 break-words">
@@ -627,8 +639,7 @@ export default async function Dashboard({
                 </div>
 
                 {totalAttempts === 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-slate-400" aria-hidden="true" />
+                  <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 shrink-0">
                     Awaiting First Attempt
                   </span>
                 ) : isMeritCleared ? (
@@ -639,14 +650,12 @@ export default async function Dashboard({
                     <span>Merit Zone (55%+)</span>
                   </span>
                 ) : isCutOffCleared ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                    <span>Qualifying Zone (40%+)</span>
+                  <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 shrink-0">
+                    Qualifying Zone (40%+)
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800 shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
-                    <span>Below Qualifying (&lt;40%)</span>
+                  <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800 shrink-0">
+                    Below Qualifying (&lt;40%)
                   </span>
                 )}
               </div>
@@ -672,11 +681,11 @@ export default async function Dashboard({
 
                   <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                      <span className="h-2.5 w-0.5 rounded-xs bg-amber-600" aria-hidden="true" />
                       Qualifying: 40%
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                      <span className="h-2.5 w-0.5 rounded-xs bg-emerald-700" aria-hidden="true" />
                       Merit: 55%
                     </span>
                   </div>
@@ -748,7 +757,7 @@ export default async function Dashboard({
                       </svg>
                       <span>
                         Focus area: <strong className="font-bold text-slate-900">{weakestSubject.subject_name}</strong>{" "}
-                        ({Number(weakestSubject.accuracy).toFixed(0)}% accuracy · {weakestSubject.correct_answers}/{weakestSubject.answered_questions} answered)
+                        ({Number(weakestSubject.accuracy).toFixed(0)}% accuracy, {weakestSubject.correct_answers}/{weakestSubject.answered_questions} answered)
                       </span>
                     </p>
                   )}
@@ -839,7 +848,7 @@ export default async function Dashboard({
                           </h3>
                           {parsed.breadcrumb.length > 0 && (
                             <p className="mt-1.5 text-xs font-semibold text-slate-500 leading-relaxed break-words">
-                              {parsed.breadcrumb.join(" · ")}
+                              {parsed.breadcrumb.join(" › ")}
                             </p>
                           )}
                         </div>
@@ -890,7 +899,7 @@ export default async function Dashboard({
                   title="Score trend"
                   detail="Your five latest test attempts."
                 >
-                  <div className="max-h-80 space-y-3 sm:space-y-4 overflow-y-auto pr-1 sm:pr-2">
+                  <div className="space-y-3 sm:space-y-4 md:max-h-80 md:overflow-y-auto md:pr-2">
                     {latestAttempts.map((attempt) => {
                       const percentage =
                         attempt.total_marks === 0
@@ -914,7 +923,7 @@ export default async function Dashboard({
                               </span>
                               {parsed.breadcrumb.length > 0 && (
                                 <span className="mt-0.5 block text-[10px] sm:text-[11px] font-semibold text-slate-400 leading-relaxed break-words">
-                                  {parsed.breadcrumb.join(" · ")}
+                                  {parsed.breadcrumb.join(" › ")}
                                 </span>
                               )}
                             </div>
@@ -944,7 +953,7 @@ export default async function Dashboard({
                       Answer more questions to unlock subject-level accuracy breakdowns.
                     </p>
                   ) : (
-                    <div className="max-h-80 space-y-3 sm:space-y-4 overflow-y-auto pr-1 sm:pr-2">
+                    <div className="space-y-3 sm:space-y-4 md:max-h-80 md:overflow-y-auto md:pr-2">
                       {subjectAnalytics.map((subject) => {
                         const accuracy = Math.max(
                           0,

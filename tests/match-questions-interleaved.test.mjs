@@ -143,3 +143,13 @@ test("FormattedQuestionText.tsx protects explanation statement evaluations and p
   // Verify pairedIndices contiguity check in matchingListLayout
   assert.match(formatter, /pairedIndices\.length === \(pairedIndices\[pairedIndices\.length - 1\] - pairedIndices\[0\] \+ 1\)/);
 });
+
+test("FormattedQuestionText.tsx splits Telugu match colons, joins soft wraps, and formats aligned mobile match tables", async () => {
+  const formatter = await read("components/questions/FormattedQuestionText.tsx");
+
+  assert.match(formatter, /\[A-Za-z\\u0c00-\\u0c7f\\\)\\\]\]/);
+  assert.match(formatter, /useCompactPairTable/);
+  assert.match(formatter, /grid grid-cols-2 divide-x/);
+  assert.match(formatter, /\[text-wrap:pretty\]/);
+  assert.doesNotMatch(formatter, /\[overflow-wrap:anywhere\]/);
+});

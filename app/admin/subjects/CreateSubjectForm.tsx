@@ -80,7 +80,7 @@ export function CreateSubjectForm({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border bg-white p-6 shadow-sm">
+    <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
       <h2 className="text-xl font-bold">Add subjects</h2>
       <p className="mt-1 text-sm text-slate-600">
         First choose where the subjects belong, including a specialisation when the exam has branches.
@@ -88,21 +88,21 @@ export function CreateSubjectForm({
 
       <form action={formAction} className="mt-6 space-y-5">
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          <label className="block text-sm font-bold">
+          <label className="block min-w-0 text-sm font-bold">
             Recruiting Board
-            <SearchableSelect name="exam_category_id" value={categoryId} onChange={changeCategory} options={categories.map((category) => ({ value: category.id, label: category.name }))} placeholder="Search and choose a Recruiting Board" />
+            <SearchableSelect name="exam_category_id" value={categoryId} onChange={changeCategory} options={categories.map((category) => ({ value: category.id, label: category.name }))} placeholder="Choose Recruiting Board" />
           </label>
-          <label className="block text-sm font-bold">
+          <label className="block min-w-0 text-sm font-bold">
             Exam
-            <SearchableSelect name="exam_group_id" value={examId} onChange={changeExam} options={availableExams.map((exam) => ({ value: exam.id, label: exam.name }))} placeholder="Search and choose an Exam" disabled={!categoryId} emptyMessage="No Exams under this Recruiting Board." />
+            <SearchableSelect name="exam_group_id" value={examId} onChange={changeExam} options={availableExams.map((exam) => ({ value: exam.id, label: exam.name }))} placeholder="Choose Exam" disabled={!categoryId} emptyMessage="No Exams under this Recruiting Board." />
           </label>
-          <label className="block text-sm font-bold">
+          <label className="block min-w-0 text-sm font-bold">
             Specialisation <span className="font-normal text-slate-500">(optional)</span>
             <SearchableSelect value={specializationId} onChange={changeSpecialization} options={[{ value: "", label: availableSpecializations.length ? "No specialisation — direct Papers" : "No specialisation" }, ...availableSpecializations.map((specialization) => ({ value: specialization.id, label: specialization.name }))]} placeholder="Choose a Specialisation" disabled={!examId} emptyMessage="No Specialisations in this Exam." />
           </label>
-          <label className="block text-sm font-bold">
+          <label className="block min-w-0 text-sm font-bold">
             Paper
-            <SearchableSelect name="paper_id" value={paperId} onChange={changePaper} options={availablePapers.map((paper) => ({ value: paper.id, label: paper.name }))} placeholder="Search and choose a Paper" disabled={!examId} emptyMessage="No Papers in this selection." />
+            <SearchableSelect name="paper_id" value={paperId} onChange={changePaper} options={availablePapers.map((paper) => ({ value: paper.id, label: paper.name }))} placeholder="Choose Paper" disabled={!examId} emptyMessage="No Papers in this selection." />
           </label>
         </div>
 

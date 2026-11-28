@@ -356,8 +356,8 @@ export function StudyViewer({ rows, initialIndex, view }: { rows: StudyRow[]; in
       )}
 
       {/* Main Content Area: Responsive 2-column on desktop, stacked on mobile */}
-      <div 
-        className="p-2 sm:p-4 lg:p-5"
+      <div
+        className="p-0 sm:p-4 lg:p-5"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -434,9 +434,9 @@ function StudyQuestionCard({
     : row.explanation;
 
   return (
-    <article className="student-card overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+    <article className="student-card overflow-hidden bg-white sm:rounded-3xl sm:border sm:border-slate-200/90 sm:shadow-sm">
       {/* Context strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-4 py-2.5 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-3.5 py-2.5 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
           <span className="font-black uppercase tracking-wider text-teal-700">
             {row.state_name} · {row.exam_name}
@@ -477,12 +477,11 @@ function StudyQuestionCard({
             </div>
           )}
           {row.mistake_count > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+            <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800">
               Incorrect {row.mistake_count} time{row.mistake_count === 1 ? "" : "s"}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-bold text-teal-800">
+            <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-bold text-teal-800">
               Bookmarked
             </span>
           )}
@@ -492,16 +491,21 @@ function StudyQuestionCard({
       {/* 2-Column Grid on Wide Desktop (lg+), Single-Column on Mobile & Split-Screen */}
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
         {/* Left Pane: Question text and options */}
-        <div className="min-w-0 lg:col-span-7 p-4 sm:p-6 lg:p-7 flex flex-col justify-between lg:max-h-[max(22rem,calc(100dvh-250px))] [@media(max-height:600px)]:max-h-none lg:overflow-y-auto overscroll-contain">
+        <div className="min-w-0 lg:col-span-7 p-3.5 sm:p-6 lg:p-7 flex flex-col justify-between lg:max-h-[max(22rem,calc(100dvh-250px))] [@media(max-height:600px)]:max-h-none lg:overflow-y-auto overscroll-contain">
           <div>
-            <div className="flex items-start gap-3">
-              <span className="grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-xl bg-[#0a2922] text-xs font-black text-white">
-                {index + 1}
-              </span>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3.5">
+              <div className="flex items-center gap-2 sm:block sm:pt-0.5">
+                <span className="grid h-6 w-6 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-lg sm:rounded-xl bg-[#0a2922] text-xs font-black text-white">
+                  {index + 1}
+                </span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-teal-800 sm:hidden">
+                  {showTelugu ? `ప్రశ్న ${index + 1}` : `Question ${index + 1}`}
+                </span>
+              </div>
               <div className="min-w-0 flex-1" lang={showTelugu ? "te" : "en"}>
                 <FormattedQuestionText
                   text={questionText}
-                  className={`font-exam text-base sm:text-lg font-normal leading-relaxed text-slate-950 ${showTelugu ? "font-telugu" : ""}`}
+                  className={`font-exam text-[15px] sm:text-lg font-normal leading-relaxed sm:leading-8 text-slate-950 ${showTelugu ? "font-telugu" : ""}`}
                 />
               </div>
             </div>
@@ -523,12 +527,12 @@ function StudyQuestionCard({
                       key={key}
                       type="button"
                       onClick={() => onSelectOption?.(key as "A" | "B" | "C" | "D")}
-                      className="group flex w-full items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5 text-left text-sm transition hover:border-teal-500 hover:bg-teal-50/50 hover:shadow-xs active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer"
+                      className="group flex w-full items-start gap-2.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5 text-left text-sm transition hover:border-teal-500 hover:bg-teal-50/50 hover:shadow-xs active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer"
                     >
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-xs font-black text-slate-700 group-hover:bg-teal-700 group-hover:text-white transition">
                         {key}
                       </span>
-                      <span className={`min-w-0 flex-1 pt-0.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 font-normal font-exam text-slate-900 ${showTelugu ? "font-telugu" : ""}`} lang={showTelugu ? "te" : "en"}>
+                      <span className={`min-w-0 flex-1 pt-0.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 font-normal font-exam text-slate-900 break-words ${showTelugu ? "font-telugu" : ""}`} lang={showTelugu ? "te" : "en"}>
                         {label}
                       </span>
                       <span className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-500 group-hover:border-teal-300 group-hover:bg-teal-100 group-hover:text-teal-900 transition">
@@ -551,7 +555,7 @@ function StudyQuestionCard({
                   cardStyle = "border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-1 ring-emerald-400";
                   badgeStyle = "bg-emerald-700 text-white";
                   statusBadge = (
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-emerald-900">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-emerald-900">
                       {isPracticeMode ? "🎉 " : ""}{showTelugu ? "✓ మీ సమాధానం · సరైనది" : "✓ Your Answer · Correct"}
                     </span>
                   );
@@ -559,7 +563,7 @@ function StudyQuestionCard({
                   cardStyle = "border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-1 ring-emerald-400";
                   badgeStyle = "bg-emerald-700 text-white";
                   statusBadge = (
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-emerald-900">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-emerald-900">
                       {showTelugu ? "✓ సరైన సమాధానం" : "✓ Correct Answer"}
                     </span>
                   );
@@ -567,7 +571,7 @@ function StudyQuestionCard({
                   cardStyle = "border-red-400 bg-red-50/90 text-red-950 ring-1 ring-red-300";
                   badgeStyle = "bg-red-700 text-white";
                   statusBadge = (
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-red-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-red-900">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-red-200/80 px-2 py-0.5 text-[11px] font-black uppercase text-red-900">
                       {showTelugu ? "✕ మీ ఎంపిక" : "✕ Your Choice"}
                     </span>
                   );
@@ -576,15 +580,19 @@ function StudyQuestionCard({
                 return (
                   <div
                     key={key}
-                    className={`flex items-start gap-3 rounded-2xl border p-3 sm:p-3.5 text-sm transition ${cardStyle}`}
+                    className={`flex flex-wrap items-start gap-2.5 sm:gap-3 rounded-2xl border p-3 sm:p-3.5 text-sm transition ${cardStyle}`}
                   >
                     <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-black ${badgeStyle}`}>
                       {key}
                     </span>
-                    <span className={`min-w-0 flex-1 pt-0.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 font-normal font-exam ${showTelugu ? "font-telugu" : ""}`} lang={showTelugu ? "te" : "en"}>
+                    <span className={`min-w-0 flex-1 pt-0.5 text-[15px] sm:text-base leading-relaxed sm:leading-7 font-normal font-exam break-words ${showTelugu ? "font-telugu" : ""}`} lang={showTelugu ? "te" : "en"}>
                       {label}
                     </span>
-                    {statusBadge}
+                    {statusBadge && (
+                      <div className="w-full pl-9.5 sm:ml-auto sm:w-auto sm:shrink-0 sm:pl-0 sm:pt-0.5">
+                        {statusBadge}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -602,7 +610,7 @@ function StudyQuestionCard({
                   <span>
                     {userSelectedOption === row.correct_answer
                       ? (showTelugu ? "అద్భుతం! ఈ రివిజన్ ప్రశ్నను సరిగ్గా సమాధానం ఇచ్చారు." : "Excellent! You solved this question correctly on your revision.")
-                      : (showTelugu ? "మంచి ప్రయత్నం! కాన్సెప్ట్ అర్థం చేసుకోవడానికి కుడివైపున వివరణను చూడండి." : "Good attempt! Review the explanation on the right to master this topic.")}
+                      : (showTelugu ? "మంచి ప్రయత్నం! కాన్సెప్ట్ అర్థం చేసుకోవడానికి వివరణను చూడండి." : "Good attempt! Review the explanation below to master this topic.")}
                   </span>
                 </span>
                 {hasNext && onNext && (
@@ -620,7 +628,7 @@ function StudyQuestionCard({
         </div>
 
         {/* Right Pane: Explanation & Analysis */}
-        <div className="min-w-0 lg:col-span-5 bg-slate-50/40 p-4 sm:p-6 lg:p-7 lg:max-h-[max(22rem,calc(100dvh-250px))] [@media(max-height:600px)]:max-h-none lg:overflow-y-auto overscroll-contain flex flex-col justify-between gap-5">
+        <div className="min-w-0 lg:col-span-5 bg-slate-50/40 p-3.5 sm:p-6 lg:p-7 lg:max-h-[max(22rem,calc(100dvh-250px))] [@media(max-height:600px)]:max-h-none lg:overflow-y-auto overscroll-contain flex flex-col justify-between gap-5">
           {isPracticeMode && !userSelectedOption && !isRevealed ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xs space-y-3.5 my-auto">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-teal-50 text-2xl shadow-2xs">
@@ -631,9 +639,17 @@ function StudyQuestionCard({
                   {showTelugu ? "ప్రాక్టీస్ మోడ్ (రివిజన్ క్విజ్)" : "Practice Mode Active"}
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
-                  {showTelugu
-                    ? "ఎడమవైపున్న ఆప్షన్లలో ఒకదాన్ని ఎంచుకోండి. వెంటనే మీ సమాధానం సరిచూడబడుతుంది."
-                    : "Test your active recall! Select an option on the left, or reveal the explanation below."}
+                  {showTelugu ? (
+                    <>
+                      <span className="lg:hidden">పైన ఉన్న ఆప్షన్లలో ఒకదాన్ని ఎంచుకోండి. వెంటనే మీ సమాధానం సరిచూడబడుతుంది.</span>
+                      <span className="hidden lg:inline">ఎడమవైపున్న ఆప్షన్లలో ఒకదాన్ని ఎంచుకోండి. వెంటనే మీ సమాధానం సరిచూడబడుతుంది.</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="lg:hidden">Test your active recall! Select an option above, or reveal the explanation below.</span>
+                      <span className="hidden lg:inline">Test your active recall! Select an option on the left, or reveal the explanation below.</span>
+                    </>
+                  )}
                 </p>
               </div>
               <button
