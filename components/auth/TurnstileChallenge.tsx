@@ -110,7 +110,7 @@ export function TurnstileChallenge({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-2.5 sm:p-3">
       <link rel="preconnect" href="https://challenges.cloudflare.com" crossOrigin="anonymous" />
       <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
       <Script
@@ -118,7 +118,7 @@ export function TurnstileChallenge({
         strategy="afterInteractive"
         onReady={() => setReady(true)}
       />
-      <div ref={containerRef} className="min-h-16" role="region" aria-label="Security verification" />
+      <div ref={containerRef} className="flex min-h-16 justify-center" role="region" aria-label="Security verification" />
       {!ready && (
         <div className="flex items-center justify-center gap-2 py-2 text-xs font-medium text-slate-500" aria-live="polite">
           <progress aria-label="Loading security check" className="loading-spinner loading-spinner-sm" />

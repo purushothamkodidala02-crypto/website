@@ -56,56 +56,34 @@ export default async function LoginPage({
   }
   const initialMessage =
     params.reset === "1"
-      ? "Account updated. Sign in below to continue."
+      ? "Password updated. Sign in with your new password below."
       : params.confirmed === "1"
       ? "Email confirmed. Sign in below to continue to your mock test."
       : undefined;
   const initialError = params.oauth_error === "1"
-    ? "Sign-in could not be completed. Please try again."
+    ? "Google sign-in could not be completed. Use email sign-in below or try again."
     : undefined;
 
   return (
-    <main className="student-page min-h-screen bg-[#f6faf8] w-full max-w-full overflow-x-hidden">
+    <main className="student-page flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-[#f6faf8]">
       <link rel="preconnect" href="https://accounts.google.com" />
       <link rel="dns-prefetch" href="https://accounts.google.com" />
+      <link rel="preconnect" href="https://challenges.cloudflare.com" crossOrigin="anonymous" />
+      <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
       <link rel="preconnect" href="https://eauomwkwaxqpvzogdltq.supabase.co" crossOrigin="anonymous" />
       <link rel="dns-prefetch" href="https://eauomwkwaxqpvzogdltq.supabase.co" />
       <PublicHeader compact />
-      <div className="mx-auto grid max-w-5xl gap-5 py-5 pl-[max(0.875rem,env(safe-area-inset-left,0px))] pr-[max(0.875rem,env(safe-area-inset-right,0px))] sm:gap-8 sm:px-6 sm:py-10 lg:px-8 lg:py-14 md:grid-cols-[0.9fr_1.1fr] md:items-start">
-        <aside className="order-2 md:order-1 min-w-0 rounded-2xl sm:rounded-3xl border border-[#cfe2db] bg-gradient-to-br from-[#ebf4f1] via-[#f5faf8] to-[#edf6f3] p-5 sm:p-7 text-[#132621] shadow-2xs md:sticky md:top-24">
-          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0f766e]">
-            Varadhi Prep · Free Mock Tests
-          </p>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-[#132621]">
-            Practice smarter for TG &amp; AP exams.
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-[#4b635c]">
-            Attempt syllabus-aligned tests, analyze detailed explanations, and track topic-wise accuracy — 100% free and ad-free.
-          </p>
-          <ul className="mt-5 space-y-2.5 text-xs sm:text-sm text-[#1e3a33]">
-            <li className="flex items-start gap-2.5 rounded-xl border border-[#dceae5] bg-white/85 px-3.5 py-2.5 shadow-2xs">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0f766e]" aria-hidden="true" />
-              <span>Saved exam timers and question progress across every attempt</span>
-            </li>
-            <li className="flex items-start gap-2.5 rounded-xl border border-[#dceae5] bg-white/85 px-3.5 py-2.5 shadow-2xs">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0f766e]" aria-hidden="true" />
-              <span>Bilingual English &amp; Telugu papers with clear solutions</span>
-            </li>
-            <li className="flex items-start gap-2.5 rounded-xl border border-[#dceae5] bg-white/85 px-3.5 py-2.5 shadow-2xs">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0f766e]" aria-hidden="true" />
-              <span>Personal Mistake Book &amp; Bookmarks synced automatically</span>
-            </li>
-          </ul>
-          <Link
-            href="/mock-tests"
-            className="mt-6 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#cfe2db] bg-white px-4 py-2 text-sm font-bold text-[#0f766e] shadow-2xs transition hover:border-[#0f766e]/40 hover:bg-[#f0fdfa]"
-          >
-            Explore mock tests →
+      <div className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center py-6 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 sm:py-10">
+        <LoginForm
+          nextPath={nextPath}
+          initialMessage={initialMessage}
+          initialError={initialError}
+        />
+        <p className="mt-5 text-center text-xs font-semibold text-slate-500">
+          <Link href="/mock-tests" className="text-[#0f766e] hover:underline">
+            Browse mock tests →
           </Link>
-        </aside>
-        <div className="order-1 md:order-2 min-w-0">
-          <LoginForm nextPath={nextPath} initialMessage={initialMessage} initialError={initialError} />
-        </div>
+        </p>
       </div>
     </main>
   );

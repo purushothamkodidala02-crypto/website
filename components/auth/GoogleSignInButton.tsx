@@ -71,7 +71,7 @@ export function GoogleSignInButton({ nextPath }: { nextPath: string }) {
       });
 
       if (signInError) {
-        setError("Google sign-in is temporarily unavailable. Please try again shortly.");
+        setError("Google sign-in is temporarily unavailable. Use email sign-in or try again shortly.");
         setPending(false);
         return;
       }
@@ -104,11 +104,11 @@ export function GoogleSignInButton({ nextPath }: { nextPath: string }) {
         theme: "outline",
         size: "large",
         shape: "pill",
-        width: Math.max(220, Math.min(400, Math.floor(buttonRef.current.getBoundingClientRect().width))),
+        width: Math.max(220, Math.min(320, Math.floor(buttonRef.current.getBoundingClientRect().width))),
         text: "continue_with",
       });
     }).catch(() => {
-      setError("Google sign-in could not be prepared. Please refresh and try again shortly.");
+      setError("Google sign-in could not be prepared. Use email sign-in or try again shortly.");
     });
 
     return () => {
@@ -126,12 +126,12 @@ export function GoogleSignInButton({ nextPath }: { nextPath: string }) {
         onReady={() => {
           setScriptReady(true);
         }}
-        onError={() => setError("Google sign-in could not load. Check your connection and refresh to try again.")}
+        onError={() => setError("Google sign-in could not load. Use email sign-in or refresh to try again.")}
       />
-      <div className="relative min-h-11 w-full max-w-[400px]">
+      <div className="relative mx-auto min-h-11 w-full max-w-[320px]">
         <div
           ref={buttonRef}
-          className={`flex min-h-11 w-full items-center justify-start overflow-hidden transition-opacity duration-150 ${
+          className={`flex min-h-11 w-full items-center justify-center overflow-hidden transition-opacity duration-150 [&>div]:mx-auto [&>iframe]:mx-auto ${
             pending ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
           aria-hidden={pending}
