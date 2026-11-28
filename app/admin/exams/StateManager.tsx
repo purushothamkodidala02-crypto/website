@@ -61,8 +61,8 @@ export function StateManager({ states }: { states: ManagedState[] }) {
   const [result, action] = useActionState(createExamState, initialState);
   return (
     <details className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-5 px-6 py-5 transition hover:bg-slate-50/50 sm:px-7">
-        <div>
+      <summary className="flex flex-wrap cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 transition hover:bg-slate-50/50 sm:gap-5 sm:px-7 sm:py-5">
+        <div className="min-w-0 flex-1">
           <span className="text-xs font-bold uppercase tracking-[0.14em] text-teal-800">
             Catalogue Settings
           </span>
@@ -73,15 +73,15 @@ export function StateManager({ states }: { states: ManagedState[] }) {
             Configure State catalogues (e.g. Telangana, Andhra Pradesh). Every recruiting board belongs to one state.
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs">
+        <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs">
           Configure Regions
         </span>
       </summary>
 
-      <div className="border-t border-slate-100 bg-[#f8fbfb] p-5 sm:p-7">
+      <div className="border-t border-slate-100 bg-[#f8fbfb] p-4 sm:p-7">
         <div className="grid gap-3.5 xl:grid-cols-2">
           {states.map((state) => (
-            <article key={state.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <article key={state.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-800 border border-teal-200/60">
                   <StateSymbol slug={state.slug} className="h-5 w-5" />

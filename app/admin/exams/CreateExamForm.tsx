@@ -18,10 +18,12 @@ export function CreateExamForm({
   states,
   initialStateId,
   existingCategories,
+  embedded = false,
 }: {
   states: ExamState[];
   initialStateId: string;
   existingCategories: ExistingCategory[];
+  embedded?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(createExam, initialState);
   const inputAreaRef = useRef<HTMLDivElement>(null);
@@ -53,14 +55,16 @@ export function CreateExamForm({
     return () => document.removeEventListener("mousedown", closeWhenClickingAway);
   }, []);
 
+  const Wrapper = embedded ? "div" : "section";
+
   return (
-    <section className="mt-8 rounded-xl border p-6">
-      <h2 className="text-xl font-semibold">Add Recruiting Board</h2>
-      <p className="mt-1 text-sm text-slate-600">
+    <Wrapper className={embedded ? "min-w-0" : "mt-8 rounded-xl border p-6"}>
+      {!embedded && <h2 className="text-xl font-semibold">Add Recruiting Board</h2>}
+      <p className={embedded ? "text-xs sm:text-sm text-slate-600" : "mt-1 text-sm text-slate-600"}>
         Start typing to check whether the Recruiting Board already exists before creating it.
       </p>
 
-      <form action={formAction} className="mt-6 space-y-5">
+      <form action={formAction} className={embedded ? "mt-4 space-y-5" : "mt-6 space-y-5"}>
         <div>
           <label htmlFor="state_id" className="mb-2 block text-sm font-medium">State / catalogue</label>
           <select id="state_id" name="state_id" required value={stateId} onChange={(event) => { setStateId(event.target.value); setName(""); }} className="w-full rounded-lg border bg-white px-4 py-3">
@@ -191,6 +195,6 @@ export function CreateExamForm({
           </p>
         )}
       </form>
-    </section>
+    </Wrapper>
   );
 }

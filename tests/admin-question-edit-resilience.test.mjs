@@ -103,7 +103,10 @@ test("admin exam catalogue uses indexed lookups, dynamic forms, deferred renderi
   assert.doesNotMatch(workspace, /\{stateBoardCount\}&middot;\{stateExamCount\}/);
   assert.doesNotMatch(workspace, /\{boardExamsList\.length\}/);
   assert.match(workspace, /admin-tablist-no-underline/);
+  assert.match(workspace, /admin-tablist-wrap-mobile/);
+  assert.match(workspace, /flex w-full flex-wrap items-center gap-2 sm:w-auto/);
   assert.match(globalsCss, /\.admin-tablist-no-underline > \[role="tab"\]\[aria-selected="true"\]::after/);
+  assert.match(globalsCss, /\.admin-tablist\.admin-tablist-wrap-mobile/);
 
   // 3. Tabs underline and off-screen deferred rendering rules with intrinsic size
   assert.match(globalsCss, /\.admin-tablist > \[role="tab"\]\[aria-selected="true"\]::after/);

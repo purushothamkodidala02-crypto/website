@@ -536,6 +536,18 @@ dialog::backdrop {
   display: none;
 }
 
+@media (max-width: 639px) {
+  .admin-tablist.admin-tablist-wrap-mobile {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .admin-tablist.admin-tablist-wrap-mobile > [role="tab"] {
+    flex-shrink: 1;
+    max-width: 100%;
+  }
+}
+
 @supports (content-visibility: auto) {
   .exam-branch-deferred:nth-of-type(n + 6),
   .admin-card-deferred:nth-of-type(n + 8) {
