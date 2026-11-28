@@ -281,3 +281,20 @@ test("Google sign-in pending overlay, native progress spinner, and server-resolv
   assert.match(adminMfaForm, /initialFactor/);
   assert.match(turnstile, /Loading security check…/);
 });
+
+test("my progress dashboard and admin subjects mobile views keep badges intact and avoid dot clutter", async () => {
+  const [dashboard, supportModal, subjectListInput, existingSubjects] = await Promise.all([
+    read("app/dashboard/page.tsx"),
+    read("components/growth/SupportPromptModal.tsx"),
+    read("app/admin/subjects/SubjectListInput.tsx"),
+    read("app/admin/subjects/ExistingSubjectsTable.tsx"),
+  ]);
+
+  assert.doesNotMatch(dashboard, /h-1\.5 w-1\.5 rounded-full|h-2 w-2 rounded-full/);
+  assert.doesNotMatch(dashboard, /breadcrumb\.join\(" · "\)/);
+  assert.match(dashboard, /shrink-0 whitespace-nowrap rounded-full bg-red-100/);
+  assert.match(dashboard, /md:max-h-80 md:overflow-y-auto/);
+  assert.doesNotMatch(supportModal, /h-2 w-2 rounded-full bg-emerald-500 animate-pulse/);
+  assert.match(subjectListInput, /w-full min-w-0 sm:min-w-64 sm:flex-1/);
+  assert.match(existingSubjects, /divide-y md:hidden/);
+});

@@ -466,7 +466,7 @@ export default async function StudyBookPage({ searchParams }: { searchParams: Pr
   return (
     <main className="student-page min-h-screen bg-[#f6faf8] w-full max-w-full overflow-x-hidden">
       <PublicHeader />
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-4 sm:px-6 lg:py-6">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-2.5 py-3.5 sm:px-6 lg:py-6">
         {/* Top bar: Back link and View Switcher Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/dashboard" prefetch={true} className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-teal-700 hover:text-teal-900">
