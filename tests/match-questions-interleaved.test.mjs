@@ -153,3 +153,10 @@ test("FormattedQuestionText.tsx splits Telugu match colons, joins soft wraps, an
   assert.match(formatter, /\[text-wrap:pretty\]/);
   assert.doesNotMatch(formatter, /\[overflow-wrap:anywhere\]/);
 });
+
+test("FormattedQuestionText.tsx preserves Roman numeral lists starting with I. and prevents false person initial exclusion", async () => {
+  const formatter = await read("components/questions/FormattedQuestionText.tsx");
+
+  assert.match(formatter, /!isPartOfList/);
+  assert.match(formatter, /!\/\^\[iI\]\[\.\)\]\$\//);
+});
