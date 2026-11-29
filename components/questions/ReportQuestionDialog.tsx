@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { submitQuestionReport, type QuestionReportResult } from "@/lib/actions/question-reports";
 
 const reasons = [
@@ -26,19 +26,34 @@ export function ReportQuestionDialog({
   const [category, setCategory] = useState("wrong_answer");
   const [details, setDetails] = useState("");
   const [result, setResult] = useState<QuestionReportResult | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (result?.success) {
+      const timer = setTimeout(() => {
+        onClose();
+      }, 1600);
+      return () => clearTimeout(timer);
+    }
+  }, [result?.success, onClose]);
 
   function close() {
     if (!pending) onClose();
   }
 
-  function submit() {
+  async function submit() {
+    if (pending) return;
     setResult(null);
-    startTransition(async () => {
+    setPending(true);
+    try {
       const next = await submitQuestionReport(questionId, attemptId, category, details, mockTestId);
       setResult(next);
       if (next.success) setDetails("");
-    });
+    } catch {
+      setResult({ success: false, message: "The report could not be submitted. Please try again." });
+    } finally {
+      setPending(false);
+    }
   }
 
   return (

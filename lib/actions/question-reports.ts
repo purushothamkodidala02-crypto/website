@@ -8,6 +8,18 @@ const CATEGORIES = new Set(["wrong_answer", "unclear_wording", "translation", "b
 
 export type QuestionReportResult = { success: boolean; message: string };
 
+async function getDbClient(fallbackClient: Awaited<ReturnType<typeof createClient>>) {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      return createAdminClient();
+    } catch {
+      // Fall through to regular client
+    }
+  }
+  return fallbackClient;
+}
+
 export async function submitQuestionReport(
   questionId: string,
   attemptId: string | null,
@@ -25,8 +37,13 @@ export async function submitQuestionReport(
   if (cleanDetails.length > 1000) return { success: false, message: "Keep the description within 1,000 characters." };
   if (category === "other" && cleanDetails.length < 10) return { success: false, message: "Briefly describe the problem." };
 
+  const db = await getDbClient(supabase);
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count } = await supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
+  const { count } = await db
+    .from("question_reports")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", since);
   if ((count ?? 0) >= 10) return { success: false, message: "You have submitted several reports recently. Please try again later." };
 
   const insertData: Record<string, unknown> = {
@@ -41,15 +58,20 @@ export async function submitQuestionReport(
     insertData.mock_test_id = mockTestId;
   }
 
-  let { error } = await supabase.from("question_reports").insert(insertData);
-  if (error && mockTestId && (error.message?.includes("mock_test_id") || error.code === "PGRST204" || error.code === "42703")) {
+  let { error } = await db.from("question_reports").insert(insertData);
+  if (error && mockTestId && (error.message?.includes("mock_test_id") || error.code === "PGRST204" || error.code === "42703" || error.code === "23503")) {
     delete insertData.mock_test_id;
-    const retry = await supabase.from("question_reports").insert(insertData);
+    const retry = await db.from("question_reports").insert(insertData);
     error = retry.error;
   }
   if (error?.code === "23505") return { success: true, message: "You already reported this issue. It is awaiting review." };
   if (error) return { success: false, message: "The report could not be submitted. Please try again." };
-  revalidatePath("/admin/question-reports");
-  revalidatePath("/admin");
+
+  try {
+    revalidatePath("/admin/question-reports");
+    revalidatePath("/admin");
+  } catch {
+    // Non-blocking path revalidation
+  }
   return { success: true, message: "Report submitted. Thank you for helping us improve this question." };
 }
