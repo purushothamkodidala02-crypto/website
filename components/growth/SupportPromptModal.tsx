@@ -243,7 +243,7 @@ export function SupportPromptModal({
           type="button"
           onClick={handleFloatingTriggerClick}
           aria-label="Support Varadhi Prep"
-          className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white/95 px-3 py-1.5 text-xs font-black text-emerald-900 shadow-md shadow-emerald-950/10 backdrop-blur-md transition hover:border-emerald-400 hover:bg-emerald-50 hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 sm:px-3.5 sm:py-2 cursor-pointer"
+          className="fixed bottom-2.5 right-2.5 z-40 inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white/95 px-2.5 py-1 text-[11px] font-black text-emerald-900 shadow-md shadow-emerald-950/10 backdrop-blur-md transition hover:border-emerald-400 hover:bg-emerald-50 hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs cursor-pointer"
         >
           <span>🌱 Support Us</span>
         </button>

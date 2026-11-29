@@ -73,7 +73,7 @@ export default async function LoginPage({
       <link rel="preconnect" href="https://eauomwkwaxqpvzogdltq.supabase.co" crossOrigin="anonymous" />
       <link rel="dns-prefetch" href="https://eauomwkwaxqpvzogdltq.supabase.co" />
       <PublicHeader compact />
-      <div className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center py-6 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 sm:py-10">
+      <div className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center py-5 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] sm:px-6 sm:py-10">
         <LoginForm
           nextPath={nextPath}
           initialMessage={initialMessage}

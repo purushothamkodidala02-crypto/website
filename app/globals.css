@@ -308,6 +308,10 @@ a {
     block-size: auto;
   }
 
+  :is(.student-page, .admin-workspace) :where(.grid) > * {
+    min-width: 0;
+  }
+
   .student-page :where(h1, h2, h3) {
     font-family: var(--font-display);
     font-variation-settings: "wght" 750;

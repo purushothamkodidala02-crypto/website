@@ -224,7 +224,7 @@ export default async function Home() {
                 <input
                   type="search"
                   name="q"
-                  placeholder="Search exam or syllabus (e.g. TG Police Syllabus, TET, TGPSC)..."
+                  placeholder="Search exam, syllabus (e.g. TGPSC, TET)..."
                   aria-label="Search exams and syllabi"
                   className="w-full min-w-0 border-none bg-transparent px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-0"
                 />

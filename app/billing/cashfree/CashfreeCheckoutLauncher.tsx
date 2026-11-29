@@ -104,7 +104,7 @@ export function CashfreeCheckoutLauncher({ mode, paymentSessionId, returnTo, non
                 type="button"
                 onClick={openCheckout}
                 disabled={!scriptReady || isOpening}
-                className="inline-flex min-w-52 items-center justify-center rounded-xl bg-teal-600 px-5 py-3 text-sm font-black text-white hover:bg-teal-700 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex w-full sm:w-auto sm:min-w-52 items-center justify-center rounded-xl bg-teal-600 px-5 py-3 text-sm font-black text-white hover:bg-teal-700 disabled:cursor-wait disabled:opacity-70"
               >
                 {isOpening ? "Opening secure payment..." : error ? "Try secure payment again" : "Continue to Cashfree"}
               </button>

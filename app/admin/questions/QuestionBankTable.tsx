@@ -369,8 +369,8 @@ export function QuestionBankTable({
           }}
           includeSubjects
         />
-        <div className="flex flex-wrap items-end gap-4">
-          <label className="block flex-1 min-w-[240px] text-sm font-bold">
+        <div className="flex flex-wrap items-end gap-3 sm:gap-4">
+          <label className="block w-full sm:w-auto sm:flex-1 sm:min-w-[240px] text-sm font-bold">
             Search existing questions
             <input
               type="search"
@@ -386,7 +386,7 @@ export function QuestionBankTable({
               className="mt-2 w-full rounded-xl border px-4 py-2.5 font-normal disabled:cursor-not-allowed disabled:bg-slate-100"
             />
           </label>
-          <label className="block min-w-[210px] text-sm font-bold">
+          <label className="block w-full sm:w-auto sm:min-w-[210px] text-sm font-bold">
             Filter by status / expiry
             <select
               value={statusFilter}

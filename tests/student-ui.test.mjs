@@ -298,3 +298,32 @@ test("my progress dashboard and admin subjects mobile views keep badges intact a
   assert.match(subjectListInput, /w-full min-w-0 sm:min-w-64 sm:flex-1/);
   assert.match(existingSubjects, /divide-y md:hidden/);
 });
+
+test("responsive viewport resizing protections stay enforced across public, student, and admin routes", async () => {
+  const [globalsCss, mockTestsPage, homePage, dashboardPage, studyViewer, passwordInput, turnstile, resumeBanner, questionBank] =
+    await Promise.all([
+      read("app/globals.css"),
+      read("app/mock-tests/page.tsx"),
+      read("app/page.tsx"),
+      read("app/dashboard/page.tsx"),
+      read("components/study/StudyViewer.tsx"),
+      read("components/auth/PasswordInput.tsx"),
+      read("components/auth/TurnstileChallenge.tsx"),
+      read("components/site/StudentResumePracticeBanner.tsx"),
+      read("app/admin/questions/QuestionBankTable.tsx"),
+    ]);
+
+  assert.match(globalsCss, /:is\(\.student-page, \.admin-workspace\) :where\(\.grid\) > \*\s*\{\s*min-width: 0;/);
+  assert.match(mockTestsPage, /md:grid-cols-\[1\.18fr_0\.82fr\]/);
+  assert.match(mockTestsPage, /<div className="min-w-0">/);
+  assert.match(mockTestsPage, /<form action="\/mock-tests" method="get" className="min-w-0 w-full/);
+  assert.match(homePage, /placeholder="Search exam, syllabus/);
+  assert.match(dashboardPage, /min-\[360px\]:grid-cols-2/);
+  assert.match(dashboardPage, /lg:flex-row lg:items-center lg:justify-between/);
+  assert.match(studyViewer, /role="group" aria-label="Viewer mode"/);
+  assert.match(studyViewer, /shrink-0 whitespace-nowrap text-\[11px\] font-semibold/);
+  assert.match(passwordInput, /pr-16 sm:px-4 sm:py-3 sm:pr-22/);
+  assert.match(turnstile, /overflow-x-auto/);
+  assert.match(resumeBanner, /lg:flex-row lg:items-center lg:justify-between/);
+  assert.match(questionBank, /sm:min-w-\[240px\]/);
+});

@@ -216,14 +216,14 @@ export function StudyViewer({ rows, initialIndex, view }: { rows: StudyRow[]; in
             </span>
           </button>
 
-          <div className="hidden md:flex items-center gap-2 pl-1 text-xs font-bold text-slate-600">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pl-0 md:pl-1 text-xs font-bold text-slate-600">
             {/* Mode Selector: Review vs Practice Quiz */}
             <div className="inline-flex rounded-xl bg-slate-200/90 p-0.5" role="group" aria-label="Viewer mode">
               <button
                 type="button"
                 onClick={() => setPracticeMode(false)}
                 aria-pressed={!practiceMode}
-                className={`rounded-lg px-2.5 py-1 text-xs font-black transition ${
+                className={`rounded-lg px-2 py-1 sm:px-2.5 text-[11px] sm:text-xs font-black transition ${
                   !practiceMode
                     ? "bg-white text-slate-950 shadow-xs"
                     : "text-slate-600 hover:text-slate-950"
@@ -235,7 +235,7 @@ export function StudyViewer({ rows, initialIndex, view }: { rows: StudyRow[]; in
                 type="button"
                 onClick={() => setPracticeMode(true)}
                 aria-pressed={practiceMode}
-                className={`rounded-lg px-2.5 py-1 text-xs font-black transition ${
+                className={`rounded-lg px-2 py-1 sm:px-2.5 text-[11px] sm:text-xs font-black transition ${
                   practiceMode
                     ? "bg-teal-700 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-950"
@@ -246,10 +246,10 @@ export function StudyViewer({ rows, initialIndex, view }: { rows: StudyRow[]; in
             </div>
 
             {practiceMode && answeredQuestionsCount > 0 && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900 shadow-2xs">
+              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-2 py-1 sm:px-2.5 text-[11px] sm:text-xs font-black text-emerald-900 shadow-2xs">
                 <span>Score:</span>
                 <strong className="text-emerald-700">{practiceScore} / {answeredQuestionsCount}</strong>
-                <span className="text-[11px] font-semibold text-emerald-800">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-800">
                   ({Math.round((practiceScore / answeredQuestionsCount) * 100)}%)
                 </span>
               </span>
@@ -663,7 +663,7 @@ function StudyQuestionCard({
             </div>
           ) : (
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="grid h-6 w-6 place-items-center rounded-md bg-teal-600 text-white text-xs font-black">
                     💡
@@ -673,7 +673,7 @@ function StudyQuestionCard({
                   </h3>
                 </div>
                 {(isPracticeMode ? userSelectedOption : row.last_selected_answer) && (
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-slate-500">
                     {showTelugu ? "మీ ఎంపిక: " : "You chose: "}
                     <strong className={(isPracticeMode ? userSelectedOption : row.last_selected_answer) === row.correct_answer ? "text-emerald-700" : "text-red-700"}>
                       {showTelugu ? `ఆప్షన్ ${(isPracticeMode ? userSelectedOption : row.last_selected_answer)}` : `Option ${(isPracticeMode ? userSelectedOption : row.last_selected_answer)}`}
