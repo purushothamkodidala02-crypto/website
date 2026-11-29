@@ -1005,8 +1005,14 @@ export function FormattedQuestionText({
         /^(?:రూ|క్రీ|శా|హి|వి|పూ|శ|డా|ప్రొ|శ్రీ|చి|కు|సం|నెం|పు)[.)]$/.test(
           numbered[1].replace(/[()]/g, ""),
         );
+      const hasNextNumbered = i + 1 < lines.length && numberedSection.test(lines[i + 1]);
+      const hasPrevNumbered = i > 0 && numberedSection.test(lines[i - 1]);
+      const isPartOfList = hasNextNumbered || hasPrevNumbered;
+
       const isPersonInitial =
         numbered &&
+        !isPartOfList &&
+        !/^[iI][.)]$/.test(numbered[1]) &&
         /^(?:[A-Za-z]|(?:[ఎ-హ]|[\u0C05-\u0C39][\u0C3E-\u0C4D]?|ఎఫ్|హెచ్|జెడ్|ఆర్|ఎస్|ఎల్|ఎం|ఎన్|క్యూ|డబ్ల్యూ|ఎక్స్))[.)]$/.test(numbered[1]) &&
         /^[A-Za-z\u0c00-\u0c7f]+(?:\s|[?.!,]|$)/.test(numbered[2]);
 
@@ -1026,16 +1032,22 @@ export function FormattedQuestionText({
             /^(?:రూ|క్రీ|శా|హి|వి|పూ|శ|డా|ప్రొ|శ్రీ|చి|కు|సం|నెం|పు)[.)]$/.test(
               currMatch[1].replace(/[()]/g, ""),
             );
+          const currHasNextNumbered = i + 1 < lines.length && numberedSection.test(lines[i + 1]);
+          const currHasPrevNumbered = i > 0 && numberedSection.test(lines[i - 1]);
+          const currIsPartOfList = currHasNextNumbered || currHasPrevNumbered;
+
           const currIsPersonInitial =
             currMatch &&
+            !currIsPartOfList &&
+            !/^[iI][.)]$/.test(currMatch[1]) &&
             /^(?:[A-Za-z]|(?:[ఎ-హ]|[\u0C05-\u0C39][\u0C3E-\u0C4D]?|ఎఫ్|హెచ్|జెడ్|ఆర్|ఎస్|ఎల్|ఎం|ఎన్|క్యూ|డబ్ల్యూ|ఎక్స్))[.)]$/.test(currMatch[1]) &&
             /^[A-Za-z\u0c00-\u0c7f]+(?:\s|[?.!,]|$)/.test(currMatch[2]);
           if (currMatch && !currIsCase && !currIsTeluguAbbrOrEra && !currIsPersonInitial) {
             group.push({
               index: i,
               line: currLine,
-              marker: currMatch[1],
-              content: currMatch[2],
+              marker: currMatch[1].trim(),
+              content: currMatch[2].trim(),
             });
             i++;
           } else {
