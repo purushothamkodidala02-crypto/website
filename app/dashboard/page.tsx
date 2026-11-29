@@ -421,7 +421,7 @@ export default async function Dashboard({
         
         {/* Responsive Executive Header Card */}
         <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-7 shadow-xs">
-          <div className="flex flex-col gap-4 sm:gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5 sm:space-y-2">
               {/* Candidate Pill Row */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -465,11 +465,11 @@ export default async function Dashboard({
             </div>
 
             {/* Quick Action Buttons (Optimized for Mobile Touch, Tablet, and Desktop) */}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 w-full md:w-auto shrink-0">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 w-full lg:w-auto shrink-0">
               <Link
                 href="/mock-tests"
                 prefetch={true}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-600 bg-teal-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-teal-800 min-h-[40px] sm:min-h-[42px]"
+                className="min-[360px]:col-span-2 sm:col-span-1 inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-teal-600 bg-teal-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-teal-800 min-h-[40px] sm:min-h-[42px]"
               >
                 <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -479,12 +479,12 @@ export default async function Dashboard({
               <Link
                 href="/dashboard/study-book"
                 prefetch={true}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/50 hover:text-red-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
+                className="inline-flex min-w-0 max-w-full items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-[11px] min-[375px]:text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/50 hover:text-red-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
               >
                 <svg className="h-4 w-4 shrink-0 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                 </svg>
-                <span>Mistake Book</span>
+                <span className="truncate">Mistake Book</span>
                 {mistakesCount > 0 && (
                   <span className="shrink-0 whitespace-nowrap rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-black leading-none text-red-800">
                     {mistakesCount}
@@ -494,12 +494,12 @@ export default async function Dashboard({
               <Link
                 href="/dashboard/study-book?view=bookmarks"
                 prefetch={true}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
+                className="inline-flex min-w-0 max-w-full items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-[11px] min-[375px]:text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 min-h-[40px] sm:min-h-[42px] whitespace-nowrap"
               >
                 <svg className="h-4 w-4 shrink-0 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" />
                 </svg>
-                <span>Bookmarks</span>
+                <span className="truncate">Bookmarks</span>
                 {bookmarksCount > 0 && (
                   <span className="shrink-0 whitespace-nowrap rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-black leading-none text-teal-800">
                     {bookmarksCount}
@@ -510,7 +510,7 @@ export default async function Dashboard({
                 <Link
                   href="/dashboard/passes"
                   prefetch={true}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-amber-300 hover:bg-amber-50/50 hover:text-amber-900 min-h-[40px] sm:min-h-[42px]"
+                  className="min-[360px]:col-span-2 sm:col-span-1 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 shadow-2xs transition hover:border-amber-300 hover:bg-amber-50/50 hover:text-amber-900 min-h-[40px] sm:min-h-[42px]"
                 >
                   <svg className="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
@@ -1029,8 +1029,8 @@ function DashboardMetric({
         icon === "latest" ? "col-span-2 sm:col-span-1" : ""
       }`}
     >
-      <div className="flex items-center justify-between gap-1.5 sm:gap-3">
-        <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+        <p className="min-w-0 text-[10px] sm:text-[11px] lg:text-xs font-bold uppercase tracking-wide lg:tracking-wider text-slate-500 leading-tight">
           <span className="sm:hidden">{mobileLabel}</span>
           <span className="hidden sm:inline">{label}</span>
         </p>
@@ -1055,7 +1055,7 @@ function DashboardMetric({
       <p className="mt-1.5 sm:mt-4 text-base sm:text-2xl lg:text-3xl font-black tracking-tight text-slate-900 leading-tight">
         {value}
       </p>
-      <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 leading-snug line-clamp-2 break-words">
+      <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 leading-snug line-clamp-3 break-words">
         {detail}
       </p>
     </article>

@@ -200,7 +200,7 @@ export function LoginForm({
       className="min-w-0 overflow-hidden rounded-3xl border border-[#cfe2db] bg-white shadow-sm"
     >
       {/* Compact Soft Sage Mist Header */}
-      <div className="border-b border-[#dceae5] bg-gradient-to-br from-[#ebf4f1] via-[#f5faf8] to-[#edf6f3] px-5 py-5 text-center sm:px-7">
+      <div className="border-b border-[#dceae5] bg-gradient-to-br from-[#ebf4f1] via-[#f5faf8] to-[#edf6f3] px-4 py-4 text-center sm:px-7 sm:py-5">
         <BrandMark className="mx-auto h-10 w-10 drop-shadow-[0_6px_12px_rgba(15,118,110,0.14)]" />
         {nextPath !== "/" && (
           <span className="mt-2.5 inline-flex items-center rounded-full border border-[#cfe2db] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0f766e]">
@@ -220,7 +220,7 @@ export function LoginForm({
       </div>
 
       {/* Sign-In Body */}
-      <div className="px-4 py-6 sm:px-7 sm:py-6">
+      <div className="px-3.5 py-5 sm:px-7 sm:py-6">
         {notice && (notice.tone === "success" || notice.message === initialError) && (
           <div
             role={notice.tone === "error" ? "alert" : "status"}
@@ -295,7 +295,7 @@ export function LoginForm({
                 setPassword(event.target.value);
                 if (notice?.tone === "error") setNotice(null);
               }}
-              placeholder="Enter your password"
+              placeholder="Your password"
             />
           </div>
 

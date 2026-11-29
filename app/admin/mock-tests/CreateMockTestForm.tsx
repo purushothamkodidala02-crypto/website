@@ -305,7 +305,7 @@ export function CreateMockTestForm({ states, categories, exams, specializations,
                       }
                     }}
                     placeholder={exampleSectionPlaceholder}
-                    className="min-w-[160px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-200"
+                    className="w-full min-w-0 sm:min-w-[160px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-200"
                     disabled={isAddingSectionPending}
                     autoFocus
                   />

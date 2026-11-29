@@ -270,7 +270,7 @@ export default async function AttemptReviewPage({
                 practice session.
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 px-6 py-5 text-center min-w-[160px]">
+            <div className="w-full sm:w-auto sm:min-w-[160px] rounded-2xl border border-slate-200/90 bg-slate-50/80 px-6 py-5 text-center">
               <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                 Final score
               </p>
