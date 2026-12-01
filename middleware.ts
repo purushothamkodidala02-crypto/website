@@ -29,7 +29,7 @@ function buildContentSecurityPolicy(nonce?: string) {
     "form-action 'self' https://api.cashfree.com https://sandbox.cashfree.com https://payments.cashfree.com",
     "frame-ancestors 'none'",
     "worker-src 'self' blob:",
-    "frame-src https://challenges.cloudflare.com https://accounts.google.com https://api.cashfree.com https://sandbox.cashfree.com https://payments.cashfree.com https://googleads.g.doubleclick.net https://*.googlesyndication.com",
+    "frame-src https://challenges.cloudflare.com https://accounts.google.com https://api.cashfree.com https://sandbox.cashfree.com https://payments.cashfree.com https://googleads.g.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google https://www.google.com",
     ...(!isDevelopment ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

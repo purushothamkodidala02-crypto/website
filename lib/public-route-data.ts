@@ -38,6 +38,9 @@ export type PublicRouteRequest = {
 
 async function resolvePublicRouteInternal(request: PublicRouteRequest) {
   const catalog = await getMockTestCatalogData();
+  if (catalog.hasError) {
+    throw new Error("Mock-test catalogue is temporarily unavailable.");
+  }
   let usedAlias = false;
   const stateMatch = await resolveEntity(catalog.states, request.stateSlug, "state", () => true);
   if (!stateMatch) return null;
