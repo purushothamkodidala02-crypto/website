@@ -73,6 +73,9 @@ export default async function Home() {
     getHomeCatalogData(),
     getActiveSurvey(),
   ]);
+  if (hasStateError) {
+    throw new Error("The state catalogue is temporarily unavailable.");
+  }
   const categoryById = new Map(categories.map((item) => [item.id, item]));
 
   const activeExams = exams;

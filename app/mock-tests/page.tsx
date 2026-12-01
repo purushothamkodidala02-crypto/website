@@ -160,6 +160,10 @@ export default async function MockTestsPage(
     getMockTestCatalogData(),
     getGrowthSettings(),
   ]);
+  if (catalog.hasError) {
+    // Throw instead of rendering a 200 OK error banner so ISR / CDN never caches a broken catalogue page.
+    throw new Error("The mock-test catalogue could not be loaded.");
+  }
   const { states, categories, exams, specializations, papers, subjects, sections = [] } = catalog;
   const paperDisplayById = buildPaperDisplayMap(papers as OrderedPaper[]);
   const stateById = new Map(states.map((item) => [item.id, item]));
@@ -535,7 +539,7 @@ export default async function MockTestsPage(
                 name="q"
                 type="search"
                 defaultValue={filters.q ?? ""}
-                placeholder="Search by exam, syllabus, paper, or subject..."
+                placeholder="Search exam, paper, or topic..."
                 className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50/50 px-3 sm:px-4 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 transition"
               />
               <button
