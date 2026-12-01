@@ -330,6 +330,18 @@ export function StudentTestRunner({
   const unanswered = activeQuestions.length - answered;
   const locked = remaining === null || remaining === 0 || submitting || pausing || paused || isDisplaced;
   const pauseControlDisabled = remaining === null || remaining === 0 || submitting || pausing || isDisplaced;
+  const bilingual = Boolean(rawCurrent && rawCurrent.content_language_mode === "bilingual" && rawCurrent.question_text_te);
+  const telugu = bilingual && language === "te";
+  const current = rawCurrent && telugu && rawCurrent.image_url_te
+    ? { ...rawCurrent, image_url: rawCurrent.image_url_te }
+    : rawCurrent;
+  const questionText = current
+    ? (telugu ? current.question_text_te ?? current.question_text : current.question_text)
+    : "";
+  const options = useMemo(() => {
+    if (!rawCurrent) return [];
+    return getShuffledOptions(rawCurrent, telugu, Boolean(isShuffled), sessionId);
+  }, [rawCurrent, telugu, isShuffled, sessionId]);
 
   const queueSave = useCallback((key: string, operation: () => Promise<{ success: boolean; displaced?: boolean }>) => {
     const previous = saveChains.current.get(key) ?? Promise.resolve();
@@ -803,14 +815,6 @@ export function StudentTestRunner({
       />
     );
   }
-
-  const bilingual = rawCurrent.content_language_mode === "bilingual" && Boolean(rawCurrent.question_text_te);
-  const telugu = bilingual && language === "te";
-  const current = (telugu && rawCurrent.image_url_te) ? { ...rawCurrent, image_url: rawCurrent.image_url_te } : rawCurrent;
-  const questionText = telugu ? current.question_text_te ?? current.question_text : current.question_text;
-  const options = useMemo(() => {
-    return getShuffledOptions(current, telugu, Boolean(isShuffled), sessionId);
-  }, [current, telugu, isShuffled, sessionId]);
 
   function toggleReview() {
     const marked = !reviewIds.has(current.question_id);
