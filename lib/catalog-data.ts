@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
+import { safeRevalidateAdminTaxonomyTag } from "@/lib/admin/taxonomy";
 import { buildMockTestTitle } from "@/lib/exam-catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -23,6 +24,7 @@ export function safeRevalidateCatalogTag() {
       console.warn("Failed to revalidate public catalog tag:", tagErr);
     }
   }
+  safeRevalidateAdminTaxonomyTag();
 }
 
 function hasCatalogSupabaseEnv() {

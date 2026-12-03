@@ -104,6 +104,18 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
     [tests, statusOverrides]
   );
 
+  const haystackByTestId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const test of tests) {
+      const seriesLabel = mockTestLabel(test.seriesNumber).toLowerCase();
+      map.set(
+        test.id,
+        `${test.title} ${test.slug} ${test.examName} ${test.paperName} ${test.subjectName ?? ""} ${test.sectionName ?? ""} ${seriesLabel}`.toLowerCase(),
+      );
+    }
+    return map;
+  }, [tests]);
+
   const handleSyncTitles = async () => {
     if (!window.confirm("Standardize all mock test titles in the database to match the canonical format? This will update any legacy titles.")) {
       return;
@@ -192,19 +204,42 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
     search.trim()
   );
 
-  const readyDraftsCount = effectiveTests.filter(
-    (test) =>
-      test.status === "draft" &&
-      test.questionCount === test.targetQuestionCount &&
-      test.questionCount - test.usableQuestionCount === 0,
-  ).length;
+  const { counts, readyDraftsCount, incompleteDraftsCount } = useMemo(() => {
+    let draft = 0;
+    let published = 0;
+    let archived = 0;
+    let readyDrafts = 0;
+    let incompleteDrafts = 0;
 
-  const incompleteDraftsCount = effectiveTests.filter(
-    (test) =>
-      test.status === "draft" &&
-      (test.questionCount < test.targetQuestionCount ||
-        test.questionCount - test.usableQuestionCount > 0),
-  ).length;
+    for (const test of effectiveTests) {
+      if (test.status === "draft") {
+        draft += 1;
+        if (
+          test.questionCount === test.targetQuestionCount &&
+          test.questionCount - test.usableQuestionCount === 0
+        ) {
+          readyDrafts += 1;
+        } else {
+          incompleteDrafts += 1;
+        }
+      } else if (test.status === "published") {
+        published += 1;
+      } else if (test.status === "archived") {
+        archived += 1;
+      }
+    }
+
+    return {
+      counts: {
+        all: effectiveTests.length,
+        draft,
+        published,
+        archived,
+      },
+      readyDraftsCount: readyDrafts,
+      incompleteDraftsCount: incompleteDrafts,
+    };
+  }, [effectiveTests]);
 
   const filtered = useMemo(() => {
     const rawQuery = search.trim().toLowerCase();
@@ -237,8 +272,9 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
 
       if (!matchesLocationAndState) return false;
 
-      const seriesLabel = mockTestLabel(test.seriesNumber).toLowerCase();
-      const haystack = `${test.title} ${test.slug} ${test.examName} ${test.paperName} ${test.subjectName ?? ""} ${test.sectionName ?? ""} ${seriesLabel}`.toLowerCase();
+      if (queryWords.length === 0 && normalizedTags.length === 0) return true;
+
+      const haystack = haystackByTestId.get(test.id) ?? "";
 
       // Filter by typed search query words
       if (queryWords.length > 0) {
@@ -258,14 +294,7 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
 
       return true;
     });
-  }, [location, search, selectedTags, stateId, status, scope, quickPreset, effectiveTests]);
-
-  const counts = {
-    all: effectiveTests.length,
-    draft: effectiveTests.filter((test) => test.status === "draft").length,
-    published: effectiveTests.filter((test) => test.status === "published").length,
-    archived: effectiveTests.filter((test) => test.status === "archived").length,
-  };
+  }, [location, search, selectedTags, stateId, status, scope, quickPreset, effectiveTests, haystackByTestId]);
 
   const mockTestAdminUrl = useMemo(() => {
     const params = new URLSearchParams();
@@ -361,11 +390,18 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
   }, []);
 
   useEffect(() => {
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl === mockTestAdminUrl) return;
     const timer = setTimeout(() => {
       window.history.replaceState(null, "", mockTestAdminUrl);
     }, 200);
     return () => clearTimeout(timer);
   }, [mockTestAdminUrl]);
+
+  const filteredCategories = useMemo(
+    () => categories.filter((category) => !stateId || category.stateId === stateId),
+    [categories, stateId],
+  );
 
   const [page, setPage] = useState(1);
   const pageSize = 6;
@@ -547,7 +583,7 @@ export function ExistingMockTestsTable({ states, categories, exams, specializati
 
         {/* Location Cascades */}
         <LocationFilters
-          categories={categories.filter((category) => !stateId || category.stateId === stateId)}
+          categories={filteredCategories}
           exams={exams}
           specializations={specializations}
           papers={papers}

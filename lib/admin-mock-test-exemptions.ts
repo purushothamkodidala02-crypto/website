@@ -37,25 +37,20 @@ type ExemptionDbClient = ReturnType<typeof createAdminClient> | Awaited<ReturnTy
 async function resolveAllAdminUserIds(client: ExemptionDbClient): Promise<Set<string>> {
   const adminUserIds = new Set<string>();
 
-  // 1. Current logged-in user if exempt email
-  try {
-    const serverClient = await createClient();
-    const { data: { user } } = await serverClient.auth.getUser();
-    if (user?.id && isExemptAdminEmail(user.email)) {
-      adminUserIds.add(user.id);
-    }
-  } catch {
-    // ignore
+  const [userRes, profilesRes] = await Promise.all([
+    createClient()
+      .then((serverClient) => serverClient.auth.getUser())
+      .catch(() => null),
+    (async () => client.from("profiles").select("id").eq("role", "admin"))().catch(() => null),
+  ]);
+
+  const user = userRes?.data?.user;
+  if (user?.id && isExemptAdminEmail(user.email)) {
+    adminUserIds.add(user.id);
   }
 
-  // 2. Query profiles with 'admin' role in one fast indexed query
-  try {
-    const { data: profiles } = await client.from("profiles").select("id").eq("role", "admin");
-    for (const p of profiles ?? []) {
-      adminUserIds.add(p.id);
-    }
-  } catch {
-    // ignore
+  for (const p of profilesRes?.data ?? []) {
+    adminUserIds.add(p.id);
   }
 
   return adminUserIds;

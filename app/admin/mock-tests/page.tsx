@@ -1,4 +1,5 @@
 import { MockSymbol } from "@/components/exams/CatalogSymbols";
+import { getAdminTaxonomy } from "@/lib/admin/taxonomy";
 import { buildPaperDisplayMap, type OrderedPaper } from "@/lib/papers";
 import { createClient } from "@/lib/supabase/server";
 import { CreateMockTestForm } from "./CreateMockTestForm";
@@ -33,27 +34,21 @@ export default async function MockTestsPage({
 }) {
   const query = await searchParams;
   const supabase = await createClient();
-  const [statesResult, testsResult, subjectsResult, papersResult, groupsResult, categoriesResult, specializationsResult, sectionsResult, summariesResult, notificationsResult, attemptExemptions] = await Promise.all([
-    supabase.from("exam_states").select("id, name, code, slug").order("display_order"),
+  const [taxonomy, testsResult, summariesResult, notificationsResult, attemptExemptions] = await Promise.all([
+    getAdminTaxonomy(),
     supabase.from("mock_tests").select("id, paper_id, subject_id, subject_section_id, test_scope, series_number, title, slug, duration_minutes, target_question_count, status, access_type, display_order, created_at, replaces_mock_test_id, superseded_by_mock_test_id").order("series_number"),
-    supabase.from("subjects").select("id, paper_id, name"),
-    supabase.from("papers").select("id, exam_group_id, specialization_id, name, slug, duration_minutes, question_count, display_order").order("display_order"),
-    supabase.from("exam_groups").select("id, exam_id, name, slug").order("display_order"),
-    supabase.from("exams").select("id, state_id, name, slug").order("display_order"),
-    supabase.from("exam_specializations").select("id, exam_group_id, name").order("display_order"),
-    supabase.from("subject_sections").select("id, subject_id, name, slug, is_active").order("display_order"),
     supabase.rpc("get_admin_mock_test_summaries"),
     supabase.from("mock_test_notifications").select("mock_test_id, recipient_count, sent_at").order("sent_at", { ascending: false }),
     getAdminAttemptCountsByMockTestId(),
   ]);
-  const states = statesResult.data ?? [];
-  const categories = categoriesResult.data ?? [];
-  const exams = groupsResult.data ?? [];
-  const papers = papersResult.data ?? [];
-  const subjects = subjectsResult.data ?? [];
-  const sections = sectionsResult.data ?? [];
+  const states = taxonomy.states;
+  const categories = taxonomy.categories;
+  const exams = taxonomy.groups;
+  const papers = taxonomy.papers;
+  const subjects = taxonomy.subjects;
+  const sections = taxonomy.sections;
   const tests = testsResult.data ?? [];
-  const specializations = specializationsResult.data ?? [];
+  const specializations = taxonomy.specializations;
   const paperDisplayById = buildPaperDisplayMap(papers as OrderedPaper[]);
   const stateById = new Map(states.map((item) => [item.id, item]));
   const categoryById = new Map(categories.map((item) => [item.id, item]));
@@ -195,9 +190,9 @@ export default async function MockTestsPage({
       </div>
 
       {/* Main Existing Mock Tests Workspace */}
-      {testsResult.error || statesResult.error || summariesResult.error ? (
+      {testsResult.error || summariesResult.error ? (
         <p className="rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {testsResult.error?.message ?? statesResult.error?.message ?? summariesResult.error?.message}
+          {testsResult.error?.message ?? summariesResult.error?.message}
         </p>
       ) : (
         <ExistingMockTestsTable
