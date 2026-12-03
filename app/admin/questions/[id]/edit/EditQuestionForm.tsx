@@ -21,17 +21,15 @@ const initialState: UpdateQuestionState = { success: false, message: "" };
 const QUESTION_NAV_STORAGE_KEY = "varadhi_admin_question_navigator_hidden";
 
 function subscribeQuestionNav(callback: () => void) {
-  window.addEventListener("storage", callback);
   window.addEventListener("question_navigator_toggle", callback);
   return () => {
-    window.removeEventListener("storage", callback);
     window.removeEventListener("question_navigator_toggle", callback);
   };
 }
 
 function getQuestionNavSnapshot() {
   try {
-    return localStorage.getItem(QUESTION_NAV_STORAGE_KEY) !== "true";
+    return sessionStorage.getItem(QUESTION_NAV_STORAGE_KEY) !== "true";
   } catch {
     return true;
   }
@@ -127,7 +125,7 @@ export function EditQuestionForm({
   const toggleQuestionNavigator = useCallback(() => {
     try {
       const isVisible = getQuestionNavSnapshot();
-      localStorage.setItem(QUESTION_NAV_STORAGE_KEY, String(isVisible));
+      sessionStorage.setItem(QUESTION_NAV_STORAGE_KEY, String(isVisible));
       window.dispatchEvent(new Event("question_navigator_toggle"));
     } catch {
       // ignore
@@ -310,6 +308,16 @@ export function EditQuestionForm({
       </div>
 
       <div className="flex items-center gap-2">
+        {!showQuestionNavigator && (
+          <button
+            type="button"
+            onClick={toggleQuestionNavigator}
+            title="Show Question Navigator (Alt+N)"
+            className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900 shadow-2xs hover:bg-teal-100 transition"
+          >
+            <span>Show Navigator ({navigation.totalCount})</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setShowMobilePalette((v) => !v)}
@@ -369,7 +377,7 @@ export function EditQuestionForm({
 
   const desktopSidebar = navigation && showQuestionNavigator && (
     <aside className="hidden lg:block lg:w-72 shrink-0">
-      <div className="sticky top-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="sticky top-32 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 text-xs text-slate-500">
           <span>Click to jump:</span>
           <button
@@ -386,7 +394,7 @@ export function EditQuestionForm({
         <div
           ref={paletteContainerRef}
           aria-label="Mock test question palette"
-          className="mt-3 grid max-h-[calc(100vh-20rem)] grid-cols-5 gap-1.5 overflow-y-auto overscroll-contain pr-1 scroll-smooth"
+          className="mt-3 grid max-h-[calc(100dvh-21rem)] grid-cols-5 gap-1.5 overflow-y-auto overscroll-contain pr-1 scroll-smooth"
         >
           {navigation.items.map((item) => {
             const isCurrent = item.questionNumber === navigation.currentQuestionNumber;
