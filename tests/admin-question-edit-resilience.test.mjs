@@ -183,3 +183,22 @@ test("all admin workspaces enforce display typography, no nested main landmarks,
   assert.doesNotMatch(surveysPage, /animate-spin/);
   assert.match(surveysPage, /className="loading-spinner"/);
 });
+
+test("mock test question editor keeps desktop question navigator visible, recoverable, and sticky", async () => {
+  const [editForm, globalsCss] = await Promise.all([
+    read("app/admin/questions/[id]/edit/EditQuestionForm.tsx"),
+    read("app/globals.css"),
+  ]);
+
+  // Uses sessionStorage rather than localStorage so a hidden navigator never persists permanently across sessions
+  assert.match(editForm, /sessionStorage\.getItem\(QUESTION_NAV_STORAGE_KEY\)/);
+  assert.match(editForm, /sessionStorage\.setItem\(QUESTION_NAV_STORAGE_KEY/);
+  assert.doesNotMatch(editForm, /localStorage\.getItem\(QUESTION_NAV_STORAGE_KEY\)/);
+
+  // Desktop navigator renders in the 2-column grid and exposes a desktop recovery button when hidden
+  assert.match(editForm, /lg:grid-cols-\[minmax\(0,1fr\)_18rem\]/);
+  assert.match(editForm, /!showQuestionNavigator[\s\S]*hidden lg:inline-flex[\s\S]*Show Navigator/);
+
+  // Root overflow uses clip instead of hidden so sticky navigation and sidebars work on scroll
+  assert.match(globalsCss, /html,\s*body\s*\{[\s\S]*overflow-x:\s*clip;/);
+});
