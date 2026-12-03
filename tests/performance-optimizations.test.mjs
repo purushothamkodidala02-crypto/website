@@ -85,3 +85,48 @@ test("review answers and dashboard navigation use prefetched client links and op
   assert.doesNotMatch(dashboardPage, /for \(const test of missingTests[\s\S]*?from\("papers"\)/);
 });
 
+test("admin mock test switching uses cached taxonomy, parallel question queries, loading boundaries, and direct sibling switcher", async () => {
+  const [
+    mockTestsPage,
+    existingTable,
+    detailLoading,
+    editPage,
+    questionsPage,
+    previewPage,
+    questionEditPage,
+    resultsPage,
+    resultsClient,
+  ] = await Promise.all([
+    read("app/admin/mock-tests/page.tsx"),
+    read("app/admin/mock-tests/ExistingMockTestsTable.tsx"),
+    read("app/admin/mock-tests/[id]/loading.tsx"),
+    read("app/admin/mock-tests/[id]/edit/page.tsx"),
+    read("app/admin/mock-tests/[id]/questions/page.tsx"),
+    read("app/admin/mock-tests/[id]/preview/page.tsx"),
+    read("app/admin/mock-tests/[id]/questions/[questionId]/edit/page.tsx"),
+    read("app/admin/results/page.tsx"),
+    read("app/admin/results/ResultsSubmissionsClient.tsx"),
+  ]);
+
+  // 1. Admin mock test pages reuse cached taxonomy
+  for (const page of [mockTestsPage, editPage, questionsPage, previewPage]) {
+    assert.match(page, /getAdminTaxonomy/);
+  }
+
+  // 2. Detail routes provide a loading boundary and direct sibling MockTestSwitcher
+  assert.match(detailLoading, /AdminRouteLoading/);
+  for (const page of [editPage, questionsPage, previewPage]) {
+    assert.match(page, /<MockTestSwitcher/);
+  }
+
+  // 3. Large question-set queries run chunks in parallel rather than sequential await loops
+  for (const page of [questionsPage, previewPage, questionEditPage]) {
+    assert.match(page, /Promise\.all\(\s*chunks\.map/);
+  }
+
+  // 4. Client filtering and results mock-test switching avoid redundant work and expose pending state
+  assert.match(existingTable, /haystackByTestId/);
+  assert.match(resultsPage, /getCachedAdminMockTestsList/);
+  assert.match(resultsClient, /useTransition/);
+});
+

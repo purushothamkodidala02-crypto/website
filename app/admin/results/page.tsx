@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,6 +10,19 @@ import {
   type MockTestOption,
   type ScoreBand,
 } from "./ResultsSubmissionsClient";
+
+const getCachedAdminMockTestsList = unstable_cache(
+  async (): Promise<{ id: string; title: string }[]> => {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("mock_tests")
+      .select("id, title")
+      .order("created_at", { ascending: false });
+    return (data ?? []) as { id: string; title: string }[];
+  },
+  ["admin-results-mock-tests-list-v1"],
+  { revalidate: 60 },
+);
 
 type Attempt = {
   id: string;
@@ -67,12 +81,17 @@ export default async function AdminResultsPage({
   const supabase = await createClient();
   const admin = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : supabase;
 
-  const [summaryResult, allMockTestsResult] = await Promise.all([
+  const [summaryResult, allMockTests] = await Promise.all([
     supabase.rpc("get_admin_attempt_summary"),
-    admin.from("mock_tests").select("id, title").order("created_at", { ascending: false }),
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? getCachedAdminMockTestsList()
+      : admin
+          .from("mock_tests")
+          .select("id, title")
+          .order("created_at", { ascending: false })
+          .then((res) => (res.data ?? []) as { id: string; title: string }[]),
   ]);
 
-  const allMockTests = (allMockTestsResult.data ?? []) as { id: string; title: string }[];
   const validSelectedTestId = allMockTests.some((t) => t.id === selectedTestId) ? selectedTestId : "";
 
   const mockTestOptions: MockTestOption[] = allMockTests.map((t) => {

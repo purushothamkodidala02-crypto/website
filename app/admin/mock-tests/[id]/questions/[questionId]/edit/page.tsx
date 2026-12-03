@@ -117,15 +117,22 @@ export default async function EditMockTestQuestionPage({
     { id: string; subject_id: string; question_text: string; is_active: boolean; expires_on: string | null }
   >();
 
-  // Fetch in batches of 40 to avoid 5.5KB URL query-string overflow on 150-question AEE tests
+  // Fetch in parallel batches of 40 to avoid 5.5KB URL query-string overflow on 150-question AEE tests
   if (questionIds.length > 0) {
     const chunkSize = 40;
+    const chunks: string[][] = [];
     for (let i = 0; i < questionIds.length; i += chunkSize) {
-      const chunk = questionIds.slice(i, i + chunkSize);
-      const { data: qRows } = await db
-        .from("questions")
-        .select("id, subject_id, question_text, is_active, expires_on")
-        .in("id", chunk);
+      chunks.push(questionIds.slice(i, i + chunkSize));
+    }
+    const chunkResults = await Promise.all(
+      chunks.map((chunk) =>
+        db
+          .from("questions")
+          .select("id, subject_id, question_text, is_active, expires_on")
+          .in("id", chunk),
+      ),
+    );
+    for (const { data: qRows } of chunkResults) {
       for (const q of qRows ?? []) {
         questionSummaryById.set(q.id, q);
       }
