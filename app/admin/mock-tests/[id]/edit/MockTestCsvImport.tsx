@@ -75,7 +75,7 @@ export function MockTestCsvImport({
     event.preventDefault();
     if (
       !window.confirm(
-        `Replace all ${assignedQuestionCount} assigned Questions?\n\nThe file must contain exactly ${targetQuestionCount} valid Questions. Validation and replacement run as one transaction; if anything fails, the current Questions stay unchanged.`,
+        `Replace all ${assignedQuestionCount} assigned questions?\n\nThe file must contain exactly ${targetQuestionCount} valid questions. All rows are validated before applying changes; if any issue is found, the current questions remain unchanged.`,
       )
     ) {
       return;
@@ -173,12 +173,12 @@ export function MockTestCsvImport({
                 className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <PendingButtonContent pending={pending} pendingLabel="Importing…">
-                  Import file and add to mock test
+                  Import &amp; Add Questions
                 </PendingButtonContent>
               </button>
               {!pending && (
                 <p className="text-sm text-slate-500">
-                  You can still add or remove individual Questions below.
+                  You can still add or remove individual questions below.
                 </p>
               )}
             </div>
@@ -201,9 +201,9 @@ export function MockTestCsvImport({
           <div className="my-7 border-t border-slate-200" />
           <form onSubmit={submitReplaceForm}>
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.13em] text-red-700">Destructive draft action</p>
-              <h3 className="mt-2 text-lg font-black text-slate-950">Replace all Questions from Excel or CSV</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-700">The complete file is checked first. It must contain exactly <strong>{targetQuestionCount}</strong> valid Questions with unique order numbers. Any error rolls back the entire replacement.</p>
+              <p className="text-xs font-black uppercase tracking-[0.13em] text-red-700">Caution · Full replacement</p>
+              <h3 className="mt-2 text-lg font-black text-slate-950">Replace All Questions from Excel or CSV</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-700">The entire file is validated before any changes are applied. It must contain exactly <strong>{targetQuestionCount}</strong> valid questions with unique order numbers; if any error occurs, the existing questions remain unchanged.</p>
               <label className="mt-4 block text-sm font-bold">
                 Replacement file
                 <input
@@ -232,7 +232,7 @@ export function MockTestCsvImport({
                 className="mt-4 rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
               >
                 <PendingButtonContent pending={replacePending} pendingLabel="Replacing…">
-                  Validate and replace all
+                  Validate &amp; Replace Questions
                 </PendingButtonContent>
               </button>
               <LongPendingNotice pending={replacePending} label="Still replacing…" />
