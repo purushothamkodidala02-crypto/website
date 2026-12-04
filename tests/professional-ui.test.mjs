@@ -35,11 +35,12 @@ test("student test actions clearly distinguish starting, resuming, and restartin
 });
 
 test("professional labels remain consistent across student and admin pages", async () => {
-  const [home, dashboard, adminNavigation, assignments] = await Promise.all([
+  const [home, dashboard, adminNavigation, assignments, mockCsvImport] = await Promise.all([
     read("app/page.tsx"),
     read("app/dashboard/page.tsx"),
     read("components/admin/AdminNavigation.tsx"),
     read("app/admin/mock-tests/[id]/edit/QuestionAssignments.tsx"),
+    read("app/admin/mock-tests/[id]/edit/MockTestCsvImport.tsx"),
   ]);
 
   assert.match(home, />Sign in</);
@@ -49,6 +50,11 @@ test("professional labels remain consistent across student and admin pages", asy
   assert.match(adminNavigation, /label: "Exam series"/);
   assert.doesNotMatch(adminNavigation, /label: "Exam passes"/);
   assert.match(assignments, /No negative marking/);
+  assert.match(mockCsvImport, /Import &amp; Add Questions/);
+  assert.match(mockCsvImport, /Validate &amp; Replace Questions/);
+  assert.doesNotMatch(mockCsvImport, /Import file and add to mock test/);
+  assert.doesNotMatch(mockCsvImport, /Validate and replace all/);
+  assert.doesNotMatch(mockCsvImport, /Destructive draft action/);
 });
 
 test("student navigation keeps account details separate from the admin workspace", async () => {
