@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { requireAdminSession } from "@/lib/admin/session";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import type { createClient } from "@/lib/supabase/server";
 import { resolveStudentDisplayInfo } from "@/lib/student-name";
 import { SendUserEmailModal } from "./SendUserEmailModal";
 
@@ -50,16 +50,7 @@ async function loadFallbackOrdersAndEntitlements(
 }
 
 export default async function AdminStudentsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const [{ data: profile }, { data: assurance }] = await Promise.all([
-    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-  ]);
-  if (profile?.role !== "admin") redirect("/dashboard");
-  if (assurance?.currentLevel !== "aal2") redirect("/admin-mfa");
+  const { supabase } = await requireAdminSession();
 
   const admin = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : supabase;
   const [studentsResult, productsResult, recentOrdersResult, analyticsResult] = await Promise.all([

@@ -113,8 +113,14 @@ export async function proxy(request: NextRequest) {
     .getAll()
     .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
 
-  // Fast-path redirect for unauthenticated dashboard or attempt access
-  if ((request.nextUrl.pathname.startsWith("/dashboard") || isExamAttemptRoute) && !hasAuthCookie) {
+  const pathname = request.nextUrl.pathname;
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/admin-mfa";
+  const isPageRequest = request.method === "GET" || request.method === "HEAD";
+
+  if (
+    (pathname.startsWith("/dashboard") || isExamAttemptRoute || (isAdminPage && isPageRequest)) &&
+    !hasAuthCookie
+  ) {
     const loginUrl = new URL("/login", request.url);
     const search = request.nextUrl.search;
     loginUrl.searchParams.set("next", `${request.nextUrl.pathname}${search}`);
@@ -159,7 +165,12 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getUser();
+  if (isPageRequest && (pathname === "/admin" || pathname === "/admin/students")) {
+    // Refresh cookies here. The page verifies the user, role, and MFA before loading data.
+    await supabase.auth.getSession();
+  } else {
+    await supabase.auth.getUser();
+  }
 
   return response;
 }

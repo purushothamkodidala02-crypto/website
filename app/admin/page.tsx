@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminSession } from "@/lib/admin/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { indiaDateKey } from "@/lib/date";
 import { parseMockTestTitle, studentFacingMockTestTitle } from "@/lib/exam-catalog";
@@ -7,7 +7,7 @@ import { buildPaperDisplayMap, type OrderedPaper } from "@/lib/papers";
 import { AdminQuickCandidateLookup } from "@/components/admin/AdminQuickCandidateLookup";
 
 export default async function AdminDashboard() {
-  const supabase = await createClient();
+  const { supabase } = await requireAdminSession();
   const admin = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : supabase;
   const today = indiaDateKey();
   const future30Date = new Date();
@@ -32,11 +32,13 @@ export default async function AdminDashboard() {
     totalQuestionsCountResult,
     usableQuestionsCountResult,
     expiringSoonCountResult,
+    recentDraftsResult,
   ] = await Promise.all([
     supabase
       .from("mock_tests")
       .select("id, title, status, updated_at, paper_id, subject_id, series_number")
-      .order("updated_at", { ascending: false }),
+      .order("updated_at", { ascending: false })
+      .order("id"),
     admin.from("test_attempts").select("id", { count: "exact", head: true }),
     admin.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("papers").select("id, exam_group_id, specialization_id, name, display_order"),
@@ -54,6 +56,21 @@ export default async function AdminDashboard() {
       .eq("content_lifecycle", "expires")
       .gte("expires_on", today)
       .lte("expires_on", future30Key),
+    supabase
+      .from("mock_tests")
+      .select("id, assignments:mock_test_questions(marks, negative_marks, question:questions(is_active, expires_on))")
+      .eq("status", "draft")
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .limit(20)
+      .overrideTypes<{
+        id: string;
+        assignments: {
+          marks: number;
+          negative_marks: number;
+          question: { is_active: boolean; expires_on: string | null } | null;
+        }[];
+      }[], { merge: false }>(),
   ]);
 
   const tests = testsResult.data ?? [];
@@ -79,46 +96,15 @@ export default async function AdminDashboard() {
   const published = tests.filter((test) => test.status === "published");
   const hidden = tests.filter((test) => test.status === "archived");
 
-  // Only check assignments for draft tests if any exist (fast scoped check, max 20 recent drafts)
-  let draftsNeedingWork = drafts;
-  if (drafts.length > 0) {
-    const draftIds = drafts.slice(0, 20).map((d) => d.id);
-    const { data: draftAssignments } = await supabase
-      .from("mock_test_questions")
-      .select("mock_test_id, question_id, marks, negative_marks")
-      .in("mock_test_id", draftIds);
-
-    const draftQuestionIds = [...new Set((draftAssignments ?? []).map((a) => a.question_id))];
-    const { data: usableDraftQuestions } = draftQuestionIds.length > 0
-      ? await supabase
-          .from("questions")
-          .select("id")
-          .in("id", draftQuestionIds)
-          .eq("is_active", true)
-          .or(`expires_on.is.null,expires_on.gte.${today}`)
-      : { data: [] };
-
-    const usableDraftQuestionSet = new Set((usableDraftQuestions ?? []).map((q) => q.id));
-    const assignmentsByDraft = new Map<string, typeof draftAssignments>();
-    for (const a of draftAssignments ?? []) {
-      const current = assignmentsByDraft.get(a.mock_test_id) ?? [];
-      current.push(a);
-      assignmentsByDraft.set(a.mock_test_id, current);
-    }
-
-    draftsNeedingWork = drafts.filter((test) => {
-      const assignments = assignmentsByDraft.get(test.id) ?? [];
-      return (
-        assignments.length === 0 ||
-        assignments.some(
-          (item) =>
-            !usableDraftQuestionSet.has(item.question_id) ||
-            Number(item.marks) <= 0 ||
-            Number(item.negative_marks) < 0,
-        )
-      );
-    });
-  }
+  const readyDraftIds = new Set((recentDraftsResult.data ?? [])
+    .filter(({ assignments }) => assignments.length > 0 && assignments.every(({ question, marks, negative_marks }) =>
+      question?.is_active &&
+      (question.expires_on === null || question.expires_on >= today) &&
+      Number(marks) > 0 &&
+      Number(negative_marks) >= 0,
+    ))
+    .map(({ id }) => id));
+  const draftsNeedingWork = drafts.filter(({ id }) => !readyDraftIds.has(id));
 
   const usableQuestionsCount = usableQuestionsCountResult.count ?? 0;
   const totalQuestionsCount = totalQuestionsCountResult.count ?? 0;
