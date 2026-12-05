@@ -124,8 +124,9 @@ test("exam series are the only customer-facing paid product", async () => {
 });
 
 test("admins can review registrations and series-level sales", async () => {
-  const [page, navigation, access] = await Promise.all([
+  const [page, adminSession, navigation, access] = await Promise.all([
     read("app/admin/students/page.tsx"),
+    read("lib/admin/session.ts"),
     read("components/admin/AdminNavigation.tsx"),
     read("app/admin/access/page.tsx"),
   ]);
@@ -137,8 +138,9 @@ test("admins can review registrations and series-level sales", async () => {
   assert.match(page, /id, full_name, phone, created_at/);
   assert.match(page, /\+91 \$\{student\.phone\}/);
   assert.match(page, /Recent payment activity/);
-  assert.match(page, /profile\?\.role !== "admin"/);
-  assert.match(page, /currentLevel !== "aal2"/);
+  assert.match(page, /await requireAdminSession\(\);[\s\S]*?createAdminClient\(\)/);
+  assert.match(adminSession, /profile\?\.role !== "admin"/);
+  assert.match(adminSession, /currentLevel !== "aal2"/);
   assert.match(navigation, /Registrations/);
   assert.match(access, /View registrations/);
 });
