@@ -23,18 +23,20 @@ Varadhi Prep (`varadhiprep.in`) was migrated from Vercel to **Cloudflare Workers
 * Do not add manual A or CNAME records for `@` or `www` in DNS; Cloudflare Workers manages its own DNS binding.
 
 ### Required Environment Variables
-* **Public Variables (`wrangler.jsonc`):**
-  * `NEXT_PUBLIC_SUPABASE_URL`: `https://eauomwkwaxqpvzogdltq.supabase.co`
-  * `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Public anon key
+* **Runtime Variables & Encrypted Secrets (Configured in Cloudflare Worker Dashboard / not committed to Git):**
+  * `wrangler.jsonc` sets `"keep_vars": true` so deployments do not overwrite or delete variables managed in the Cloudflare dashboard.
+  * `NEXT_PUBLIC_SUPABASE_URL`: Public Supabase project URL
+  * `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Public Supabase anon key
   * `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Turnstile site key
+  * `CUSTOM_OTP_FROM_EMAIL`: Sender address for transactional OTP emails
+  * `CUSTOM_OTP_FROM_NAME`: Sender display name
   * `CASHFREE_ENV`: `production`
-* **Encrypted Secrets (In Cloudflare Worker runtime / not committed to Git):**
   * `SUPABASE_SERVICE_ROLE_KEY`: Required for Email OTP (`createAdminClient()`), test attempt reviews, and dynamic survey counts.
   * `TURNSTILE_SECRET_KEY`: Server-side secret paired with Cloudflare Turnstile widget for human verification.
   * `CUSTOM_OTP_PEPPER`: Server-side HMAC secret for secure 6-digit OTP code challenge hashes.
-  * `CASHFREE_APP_ID`: Production Cashfree App ID (in `vars`).
-  * `CASHFREE_SECRET_KEY`: Production Cashfree Secret Key (in `vars`).
-  * `BREVO_API_KEY`: Production Brevo API Key for transactional OTP emails (in `vars`).
+  * `CASHFREE_APP_ID`: Production Cashfree App ID.
+  * `CASHFREE_SECRET_KEY`: Production Cashfree Secret Key (encrypted Secret).
+  * `BREVO_API_KEY`: Production Brevo API Key for transactional OTP emails (encrypted Secret).
 
 ---
 
