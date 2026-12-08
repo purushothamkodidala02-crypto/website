@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { getAdminNavBadges } from "@/app/actions/admin-badges";
 import LogoutButton from "@/components/admin/LogoutButton";
 import { resolveStudentDisplayInfo } from "@/lib/student-name";
+import { useBackdropTapGuard, useDrawerScrollLock } from "@/lib/ui/drawer-scroll-lock";
 
 const subscribeToClient = () => () => {};
 const getClientSnapshot = () => true;
@@ -313,6 +314,7 @@ export function AdminNavigation(props: {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const [badges, setBadges] = useState<BadgeState>({
     openReports: 0,
     newSurveys: 0,
@@ -323,6 +325,9 @@ export function AdminNavigation(props: {
   const handleDrawerClose = useCallback(() => {
     setMobileOpen(false);
   }, []);
+
+  useDrawerScrollLock(mobileOpen, mobileNavRef);
+  const backdropProps = useBackdropTapGuard(handleDrawerClose);
 
   const isFetchingRef = useRef(false);
   const lastFetchedRef = useRef(0);
@@ -413,19 +418,16 @@ export function AdminNavigation(props: {
     };
   }, []);
 
-  // Lock body scroll on mobile drawer open
+  // Focus close button & bind Escape when mobile drawer opens
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleDrawerClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileOpen, handleDrawerClose]);
@@ -627,17 +629,18 @@ export function AdminNavigation(props: {
         createPortal(
           <div
             id="admin-mobile-drawer"
-            className={`fixed inset-0 z-[100] transition-opacity duration-300 md:hidden ${
+            className={`fixed inset-0 z-[100] overflow-hidden overscroll-none transition-opacity duration-300 md:hidden ${
               mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
             }`}
             aria-hidden={!mobileOpen}
+            inert={!mobileOpen}
           >
             {/* Backdrop overlay */}
             <button
               type="button"
               aria-label="Close admin side navigation"
-              onClick={handleDrawerClose}
-              className={`absolute inset-0 h-full w-full bg-[#0a2922]/50 backdrop-blur-[2px] transition-opacity duration-300 cursor-pointer ${
+              {...backdropProps}
+              className={`absolute inset-0 h-full w-full overflow-hidden overscroll-none touch-none bg-[#0a2922]/50 backdrop-blur-[2px] transition-opacity duration-300 cursor-pointer ${
                 mobileOpen ? "opacity-100" : "opacity-0"
               }`}
               tabIndex={mobileOpen ? 0 : -1}
@@ -648,7 +651,7 @@ export function AdminNavigation(props: {
               role="dialog"
               aria-modal="true"
               aria-label="Admin side navigation"
-              className={`absolute inset-y-0 left-0 flex h-full w-[min(22rem,88vw)] flex-col border-r border-teal-100 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out ${
+              className={`absolute inset-y-0 left-0 flex h-full w-[min(22rem,88vw)] flex-col overscroll-contain border-r border-teal-100 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out ${
                 mobileOpen ? "translate-x-0" : "-translate-x-full"
               }`}
             >
@@ -669,7 +672,7 @@ export function AdminNavigation(props: {
               </div>
 
               {/* Drawer Navigation Links */}
-              <div className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-5 space-y-6 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
+              <div ref={mobileNavRef} className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain touch-pan-y px-4 py-5 space-y-6 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
                 <NavigationLinks
                   badges={badges}
                   onLinkClick={handleDrawerClose}

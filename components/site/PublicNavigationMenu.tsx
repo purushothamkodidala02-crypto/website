@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
+import { useBackdropTapGuard, useDrawerScrollLock } from "@/lib/ui/drawer-scroll-lock";
 
 type NavigationIconName = "home" | "tests" | "guide" | "support" | "progress" | "admin" | "grow";
 
@@ -33,6 +34,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const visibleItems = [
     ...items,
     ...(hasUser ? [{ href: "/dashboard", label: "My progress", icon: "progress" as const }] : []),
@@ -41,8 +43,11 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
 
   const closeMenu = useCallback(() => {
     setOpen(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
+    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
   }, []);
+
+  useDrawerScrollLock(open, navRef);
+  const backdropProps = useBackdropTapGuard(closeMenu);
 
   useEffect(() => {
     let active = true;
@@ -89,9 +94,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         closeMenu();
@@ -100,7 +103,6 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
     window.addEventListener("keydown", closeOnEscape);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [closeMenu, open]);
@@ -133,12 +135,12 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
         </span>
       </button>
 
-      {mounted && createPortal(<div className={`fixed inset-0 z-[100] ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
+      {mounted && createPortal(<div className={`fixed inset-0 z-[100] overflow-hidden overscroll-none ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open} inert={!open}>
         <button
           type="button"
           aria-label="Close navigation menu"
-          onClick={closeMenu}
-          className={`absolute inset-0 bg-[#0a2922]/50 backdrop-blur-[2px] transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
+          {...backdropProps}
+          className={`absolute inset-0 h-full w-full overflow-hidden overscroll-none touch-none bg-[#0a2922]/50 backdrop-blur-[2px] transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
           tabIndex={open ? 0 : -1}
         />
         <aside
@@ -147,7 +149,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
           aria-modal="true"
           aria-label="Site navigation"
           inert={!open}
-          className={`absolute left-0 top-0 flex h-dvh w-[min(21rem,88vw)] flex-col border-r border-teal-100 bg-gradient-to-b from-white via-white to-teal-50/60 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute left-0 top-0 flex h-dvh w-[min(21rem,88vw)] flex-col overscroll-contain border-r border-teal-100 bg-gradient-to-b from-white via-white to-teal-50/60 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex items-center justify-between border-b border-teal-100 px-5 py-4">
             <div>
@@ -164,7 +166,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
             </button>
           </div>
 
-          <nav className="font-sans flex-1 space-y-2 overflow-y-auto p-4" aria-label="Sidebar navigation">
+          <nav ref={navRef} className="font-sans flex-1 space-y-2 overflow-y-auto overscroll-contain touch-pan-y p-4" aria-label="Sidebar navigation">
             {visibleItems.map((item) => {
               const tone = navigationIconStyles[item.icon];
               const isCurrentPage = item.href === "/"

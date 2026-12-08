@@ -5,10 +5,11 @@ import test from "node:test";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("admin navigation provides a sticky mobile header and off-canvas side drawer", async () => {
-  const [navContent, layoutContent, logoutContent] = await Promise.all([
+  const [navContent, layoutContent, logoutContent, scrollLockContent] = await Promise.all([
     read("components/admin/AdminNavigation.tsx"),
     read("app/admin/layout.tsx"),
     read("components/admin/LogoutButton.tsx"),
+    read("lib/ui/drawer-scroll-lock.ts"),
   ]);
 
   // 1. Mobile sticky header exists and is scoped to md:hidden
@@ -24,9 +25,11 @@ test("admin navigation provides a sticky mobile header and off-canvas side drawe
   assert.match(navContent, /-translate-x-full/);
   assert.match(navContent, /translate-x-0/);
 
-  // 3. Accessibility & UX: Escape listener, body overflow lock, onLinkClick auto-close
+  // 3. Accessibility & UX: Escape listener, scroll lock, onLinkClick auto-close
   assert.match(navContent, /event\.key === "Escape"|e\.key === "Escape"/);
-  assert.match(navContent, /document\.body\.style\.overflow = "hidden"/);
+  assert.match(navContent, /useDrawerScrollLock/);
+  assert.match(scrollLockContent, /body\.style\.overflow = "hidden"/);
+  assert.match(scrollLockContent, /html\.style\.overflow = "hidden"/);
   assert.match(navContent, /onLinkClick/);
   assert.match(navContent, /onClick=\{onLinkClick\}/);
 
