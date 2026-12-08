@@ -148,11 +148,6 @@ export default async function HelpUsToGrowPage({
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200/70 px-2.5 py-0.5 text-[11px] font-black text-emerald-900 uppercase tracking-wider">
                     ✓ Contribution Received • Verified
                   </span>
-                  {query.order_id && (
-                    <span className="text-[11px] text-emerald-800 font-mono">
-                      Ref: {query.order_id}
-                    </span>
-                  )}
                 </div>
 
                 <h2 className="mt-2 text-lg sm:text-xl font-black text-emerald-950">

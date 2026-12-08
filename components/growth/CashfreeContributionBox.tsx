@@ -239,7 +239,7 @@ export function CashfreeContributionBox({
               )}
             </button>
             <p className="mt-2 text-center text-[11px] text-[#565959]">
-              Secured 256-bit payment. Supports UPI (Google Pay, PhonePe, Paytm), Debit/Credit Cards, and Net Banking.
+              Supports UPI (Google Pay, PhonePe, Paytm), Debit/Credit Cards, and Net Banking.
             </p>
           </div>
         </form>
