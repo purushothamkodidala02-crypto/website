@@ -35,7 +35,7 @@ test("mock test email notifications schema, service, and admin UI are properly w
   assert.match(service, /messageVersions/);
   assert.match(service, /BATCH_SIZE = 50/);
   assert.match(service, /mock_test_notifications/);
-  assert.match(template, /🎯 New Mock Test Live:/);
+  assert.match(template, /New Mock Test:/);
 
   // Server actions verify authorization and execution
   assert.match(actions, /getMockTestNotificationPreviewAction/);
@@ -59,54 +59,95 @@ test("mock test email notifications schema, service, and admin UI are properly w
   assert.match(page, /notificationCount/);
 });
 
-test("email template generation produces correct HTML and plain text structure", async () => {
-  const { buildMockTestNotificationEmail } = await import("../lib/notifications/email-template.ts");
+test("email template generation produces structured Exam, Subject, and unpadded Mock Test number format", async () => {
+  const { buildMockTestNotificationEmail, formatUnpaddedMockTestLabel } = await import(
+    "../lib/notifications/email-template.ts"
+  );
 
-  const email = buildMockTestNotificationEmail({
+  assert.equal(formatUnpaddedMockTestLabel(1), "Mock Test 1");
+  assert.equal(formatUnpaddedMockTestLabel(7), "Mock Test 7");
+  assert.equal(formatUnpaddedMockTestLabel(12), "Mock Test 12");
+
+  // 1. Subject-wise mock test (omits Paper name, uses unpadded Mock Test 1)
+  const subjectEmail = buildMockTestNotificationEmail({
+    studentName: "Purushotham",
+    examName: "APPSC Endowment Officer",
+    subjectName: "Hindu Philosophy & Temple System",
+    seriesNumber: 1,
+    testScope: "subject",
+    testTitle: "APPSC Endowment Officer · Paper 2 · Hindu Philosophy & Temple System · Mock Test 01",
+    testUrl: "https://varadhiprep.in/mock-tests/andhra-pradesh/appsc-endowment-officer/paper-2/mock-test-01",
+    durationMinutes: 150,
+    questionCount: 150,
+  });
+
+  assert.equal(
+    subjectEmail.subject,
+    "New Mock Test: APPSC Endowment Officer - Hindu Philosophy & Temple System - Mock Test 1"
+  );
+  assert.doesNotMatch(subjectEmail.subject, /Varadhi Prep/);
+  assert.doesNotMatch(subjectEmail.subject, /Paper 2/);
+  assert.doesNotMatch(subjectEmail.subject, /Mock Test 01/);
+
+  assert.match(subjectEmail.textContent, /Hi Purushotham,/);
+  assert.match(subjectEmail.textContent, /Exam: APPSC Endowment Officer/);
+  assert.match(subjectEmail.textContent, /Subject: Hindu Philosophy & Temple System/);
+  assert.match(subjectEmail.textContent, /Test: Mock Test 1/);
+  assert.match(subjectEmail.textContent, /Duration: 150 mins/);
+  assert.match(subjectEmail.textContent, /Questions: 150/);
+  assert.doesNotMatch(subjectEmail.textContent, /Paper 2/);
+  assert.doesNotMatch(subjectEmail.textContent, /Mock Test 01/);
+  assert.match(
+    subjectEmail.textContent,
+    /https:\/\/varadhiprep\.in\/mock-tests\/andhra-pradesh\/appsc-endowment-officer\/paper-2\/mock-test-01/
+  );
+
+  assert.match(subjectEmail.htmlContent, /Purushotham/);
+  assert.match(subjectEmail.htmlContent, /Exam/);
+  assert.match(subjectEmail.htmlContent, /APPSC Endowment Officer/);
+  assert.match(subjectEmail.htmlContent, /Subject/);
+  assert.match(subjectEmail.htmlContent, /Hindu Philosophy &amp; Temple System/);
+  assert.match(subjectEmail.htmlContent, /Test/);
+  assert.match(subjectEmail.htmlContent, /Mock Test 1/);
+  assert.match(subjectEmail.htmlContent, /150 mins/);
+  assert.match(subjectEmail.htmlContent, /150/);
+  assert.doesNotMatch(subjectEmail.htmlContent, /Paper 2/);
+  assert.doesNotMatch(subjectEmail.htmlContent, /Mock Test 01/);
+  assert.match(
+    subjectEmail.htmlContent,
+    /href="https:\/\/varadhiprep\.in\/mock-tests\/andhra-pradesh\/appsc-endowment-officer\/paper-2\/mock-test-01"/
+  );
+  assert.match(subjectEmail.htmlContent, /Start Mock Test/);
+  assert.doesNotMatch(subjectEmail.textContent, /\brank\b|percentile/i);
+  assert.doesNotMatch(subjectEmail.htmlContent, /\brank\b|percentile/i);
+
+  // 2. Paper-level / Full Length mock test (no subjectName)
+  const fullLengthEmail = buildMockTestNotificationEmail({
     studentName: "Purushotham",
     examName: "Telangana Police Constable",
-    testTitle: "Paper 1 Prelims · Mock Test 05",
+    subjectName: null,
+    seriesNumber: 5,
+    testScope: "paper",
+    testTitle: "Telangana Police Constable · Paper 1 Prelims · Mock Test 05",
     testUrl: "https://varadhiprep.in/mock-tests/telangana/police-constable/prelims/mock-test-05",
     durationMinutes: 180,
     questionCount: 200,
   });
 
   assert.equal(
-    email.subject,
-    "🎯 New Mock Test Live: Telangana Police Constable - Paper 1 Prelims · Mock Test 05 | Varadhi Prep"
+    fullLengthEmail.subject,
+    "New Mock Test: Telangana Police Constable - Full Length Mock Test 5"
   );
-
-  assert.match(email.textContent, /Hi Purushotham/);
-  assert.match(email.textContent, /Telangana Police Constable/);
-  assert.match(email.textContent, /Paper 1 Prelims · Mock Test 05/);
-  assert.match(email.textContent, /180 minutes/);
-  assert.match(email.textContent, /200/);
-  assert.match(email.textContent, /https:\/\/varadhiprep\.in\/mock-tests\/telangana\/police-constable\/prelims\/mock-test-05/);
-
-  assert.match(email.htmlContent, /Purushotham/);
-  assert.match(email.htmlContent, /Telangana Police Constable/);
-  assert.match(email.htmlContent, /180 mins/);
-  assert.match(email.htmlContent, /200/);
-  assert.match(email.htmlContent, /href="https:\/\/varadhiprep\.in\/mock-tests\/telangana\/police-constable\/prelims\/mock-test-05"/);
-  assert.match(email.htmlContent, /Start Mock Test Now/);
-  assert.match(email.htmlContent, /📝 Questions:/);
-  assert.doesNotMatch(email.htmlContent, /❓ Questions:/);
-
-  // When testTitle already begins with examName, subject does not duplicate the exam name
-  const deduplicatedEmail = buildMockTestNotificationEmail({
-    studentName: "Purushotham",
-    examName: "APPSC Endowment Officer",
-    testTitle: "APPSC Endowment Officer · Paper 2 · Hindu Puranams · Mock Test 07",
-    testUrl: "https://varadhiprep.in/mock-tests/andhra-pradesh/appsc-endowment-officer/paper-2/mock-test-07",
-    durationMinutes: 150,
-    questionCount: 150,
-  });
-
-  assert.equal(
-    deduplicatedEmail.subject,
-    "🎯 New Mock Test Live: APPSC Endowment Officer · Paper 2 · Hindu Puranams · Mock Test 07 | Varadhi Prep"
-  );
-  assert.doesNotMatch(deduplicatedEmail.subject, /APPSC Endowment Officer - APPSC Endowment Officer/);
+  assert.doesNotMatch(fullLengthEmail.subject, /Varadhi Prep/);
+  assert.doesNotMatch(fullLengthEmail.subject, /Paper 1 Prelims/);
+  assert.match(fullLengthEmail.textContent, /Exam: Telangana Police Constable/);
+  assert.match(fullLengthEmail.textContent, /Format: Full Length/);
+  assert.match(fullLengthEmail.textContent, /Test: Mock Test 5/);
+  assert.match(fullLengthEmail.htmlContent, /Format/);
+  assert.match(fullLengthEmail.htmlContent, /Full Length/);
+  assert.match(fullLengthEmail.htmlContent, /Mock Test 5/);
+  assert.match(fullLengthEmail.htmlContent, /180 mins/);
+  assert.match(fullLengthEmail.htmlContent, /200/);
 });
 
 test("prioritizeCandidateRecipients puts inactive exam-takers first and recent signups at the bottom", async () => {

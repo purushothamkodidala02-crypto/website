@@ -1,23 +1,104 @@
-export function formatMockTestNotificationSubject({
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function formatUnpaddedMockTestLabel(seriesNumber?: number | null): string {
+  if (typeof seriesNumber === "number" && Number.isFinite(seriesNumber)) {
+    return `Mock Test ${Math.max(1, Math.trunc(seriesNumber))}`;
+  }
+  return "Mock Test 1";
+}
+
+function resolveNotificationLabels({
   examName,
+  subjectName,
+  seriesNumber,
+  testScope,
   testTitle,
-  siteName = "Varadhi Prep",
 }: {
   examName: string;
-  testTitle: string;
+  subjectName?: string | null;
+  seriesNumber?: number | null;
+  testScope?: string | null;
+  testTitle?: string;
+}) {
+  const trimmedExam = examName.trim();
+  const trimmedSubject = subjectName?.trim() || null;
+  const hasSeriesNumber = typeof seriesNumber === "number" && Number.isFinite(seriesNumber);
+  const mockTestLabel = hasSeriesNumber
+    ? formatUnpaddedMockTestLabel(seriesNumber)
+    : (() => {
+        const match = testTitle?.match(/\bMock\s*Test\s*0*(\d+)\b/i);
+        return match ? `Mock Test ${Math.max(1, Number(match[1]))}` : (testTitle?.trim() || "Mock Test 1");
+      })();
+
+  const scopeLabel = trimmedSubject
+    ? trimmedSubject
+    : testScope === "paper" || !trimmedSubject
+      ? "Full Length"
+      : null;
+
+  return {
+    trimmedExam,
+    trimmedSubject,
+    scopeLabel,
+    mockTestLabel,
+  };
+}
+
+export function formatMockTestNotificationSubject({
+  examName,
+  subjectName,
+  seriesNumber,
+  testScope,
+  testTitle = "",
+}: {
+  examName: string;
+  subjectName?: string | null;
+  seriesNumber?: number | null;
+  testScope?: string | null;
+  testTitle?: string;
   siteName?: string;
 }): string {
-  const trimmedExam = examName.trim();
+  const { trimmedExam, trimmedSubject, mockTestLabel } = resolveNotificationLabels({
+    examName,
+    subjectName,
+    seriesNumber,
+    testScope,
+    testTitle,
+  });
+
+  if (trimmedSubject) {
+    return `New Mock Test: ${trimmedExam} - ${trimmedSubject} - ${mockTestLabel}`;
+  }
+
+  if (typeof seriesNumber === "number" && Number.isFinite(seriesNumber)) {
+    const scopePrefix = testScope === "paper" ? "Full Length " : "";
+    return `New Mock Test: ${trimmedExam} - ${scopePrefix}${mockTestLabel}`;
+  }
+
   const trimmedTitle = testTitle.trim();
   const titleIncludesExam = trimmedTitle.toLowerCase().startsWith(trimmedExam.toLowerCase());
-  const mainPart = titleIncludesExam ? trimmedTitle : `${trimmedExam} - ${trimmedTitle}`;
-  return `🎯 New Mock Test Live: ${mainPart} | ${siteName}`;
+  const mainPart = trimmedTitle
+    ? titleIncludesExam
+      ? trimmedTitle
+      : `${trimmedExam} - ${trimmedTitle}`
+    : `${trimmedExam} - ${mockTestLabel}`;
+  return `New Mock Test: ${mainPart}`;
 }
 
 export function buildMockTestNotificationEmail({
   studentName,
   examName,
-  testTitle,
+  subjectName,
+  seriesNumber,
+  testScope,
+  testTitle = "",
   testUrl,
   durationMinutes,
   questionCount,
@@ -25,36 +106,62 @@ export function buildMockTestNotificationEmail({
 }: {
   studentName: string;
   examName: string;
-  testTitle: string;
+  subjectName?: string | null;
+  seriesNumber?: number | null;
+  testScope?: string | null;
+  testTitle?: string;
   testUrl: string;
   durationMinutes: number;
   questionCount: number;
   siteName?: string;
 }) {
   const safeName = studentName.trim() || "Student";
-  const subject = formatMockTestNotificationSubject({ examName, testTitle, siteName });
+  const { trimmedExam, trimmedSubject, scopeLabel, mockTestLabel } = resolveNotificationLabels({
+    examName,
+    subjectName,
+    seriesNumber,
+    testScope,
+    testTitle,
+  });
+
+  const subject = formatMockTestNotificationSubject({
+    examName: trimmedExam,
+    subjectName: trimmedSubject,
+    seriesNumber,
+    testScope,
+    testTitle,
+    siteName,
+  });
+
+  const displaySubjectOrType = trimmedSubject ?? scopeLabel ?? "Full Length";
+  const subjectRowLabel = trimmedSubject ? "Subject" : "Format";
 
   const textContent = `Hi ${safeName},
 
-A new mock test has just been uploaded for ${examName} on ${siteName}!
+We have just published a new mock test for ${trimmedExam} on ${siteName}.
 
-📝 ${testTitle}
-• ⏱ Duration: ${durationMinutes} minutes
-• 📝 Questions: ${questionCount}
+Exam: ${trimmedExam}
+${subjectRowLabel}: ${displaySubjectOrType}
+Test: ${mockTestLabel}
+Duration: ${durationMinutes} mins
+Questions: ${questionCount}
 
-Attempt this latest test in real examination mode to benchmark your preparation, check your statewide percentile rank, and review detailed question-wise explanations:
-
-👉 Start your test:
+Start the test here:
 ${testUrl}
 
-Key Highlights:
-✓ Real exam simulation with official countdown timer
-✓ Instant result analytics & statewide rank
-✓ Step-by-step explanations for all questions
+You can take this test anytime and check your score, accuracy, and question-wise explanations right after submitting.
 
-All the best for your preparation!
+Best regards,
 Team ${siteName}
 https://varadhiprep.in`;
+
+  const htmlSafeName = escapeHtml(safeName);
+  const htmlExamName = escapeHtml(trimmedExam);
+  const htmlSubjectOrType = escapeHtml(displaySubjectOrType);
+  const htmlMockTestLabel = escapeHtml(mockTestLabel);
+  const htmlSiteName = escapeHtml(siteName);
+  const htmlSubject = escapeHtml(subject);
+  const htmlTestUrl = escapeHtml(testUrl);
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -63,124 +170,104 @@ https://varadhiprep.in`;
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>${subject}</title>
+  <title>${htmlSubject}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;-webkit-font-smoothing:antialiased;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;padding:24px 12px;">
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px -4px rgba(15,23,42,0.08);">
-          
-          <!-- Brand Header -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+
+          <!-- Simple Header -->
           <tr>
-            <td style="background:linear-gradient(135deg, #042f2e 0%, #0f766e 100%);padding:32px 36px;text-align:left;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <td style="background-color:#eef2ff;padding:20px 28px;border-bottom:1px solid #e0e7ff;text-align:left;">
+              <p style="margin:0;font-size:13px;font-weight:700;color:#4f46e5;">
+                ${htmlSiteName}
+              </p>
+              <h1 style="margin:4px 0 0;font-size:19px;font-weight:700;color:#0f172a;line-height:1.3;">
+                New Mock Test Published
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1e293b;">
+                Hi ${htmlSafeName},
+              </p>
+
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#334155;">
+                We have just published a new mock test for <strong>${htmlExamName}</strong>:
+              </p>
+
+              <!-- Details Table -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;border-collapse:separate;margin:0 0 24px;">
                 <tr>
-                  <td>
-                    <span style="display:inline-block;background-color:rgba(94,234,212,0.18);border:1px solid rgba(94,234,212,0.35);color:#5eead4;font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;">
-                      🔥 NEW PRACTICE PAPER LIVE
-                    </span>
-                    <h1 style="margin:12px 0 0;font-size:24px;color:#ffffff;font-weight:800;line-height:1.25;letter-spacing:-0.02em;">
-                      New Mock Test Published!
-                    </h1>
-                    <p style="margin:6px 0 0;font-size:13px;color:#ccfbf1;font-weight:500;">
-                      ${examName} · Practice on ${siteName}
-                    </p>
+                  <td style="padding:10px 16px;font-size:13px;color:#64748b;width:110px;border-bottom:1px solid #e2e8f0;">
+                    Exam
+                  </td>
+                  <td style="padding:10px 16px;font-size:14px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;">
+                    ${htmlExamName}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 16px;font-size:13px;color:#64748b;width:110px;border-bottom:1px solid #e2e8f0;">
+                    ${subjectRowLabel}
+                  </td>
+                  <td style="padding:10px 16px;font-size:14px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;">
+                    ${htmlSubjectOrType}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 16px;font-size:13px;color:#64748b;width:110px;border-bottom:1px solid #e2e8f0;">
+                    Test
+                  </td>
+                  <td style="padding:10px 16px;font-size:14px;color:#4f46e5;font-weight:600;border-bottom:1px solid #e2e8f0;">
+                    ${htmlMockTestLabel}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 16px;font-size:13px;color:#64748b;width:110px;border-bottom:1px solid #e2e8f0;">
+                    Duration
+                  </td>
+                  <td style="padding:10px 16px;font-size:14px;color:#334155;border-bottom:1px solid #e2e8f0;">
+                    ${durationMinutes} mins
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 16px;font-size:13px;color:#64748b;width:110px;">
+                    Questions
+                  </td>
+                  <td style="padding:10px 16px;font-size:14px;color:#334155;">
+                    ${questionCount}
                   </td>
                 </tr>
               </table>
-            </td>
-          </tr>
 
-          <!-- Main Body -->
-          <tr>
-            <td style="padding:32px 36px;">
-              <p style="font-size:16px;line-height:1.6;color:#1e293b;margin:0 0 16px;">
-                Hi <strong>${safeName}</strong>,
-              </p>
-
-              <p style="font-size:15px;line-height:1.6;color:#334155;margin:0 0 24px;">
-                A brand-new mock test has been added for your target examination <strong>${examName}</strong>. Benchmark your preparation, practice under real examination pressure, and check your rank among candidates across Telangana and Andhra Pradesh:
-              </p>
-
-              <!-- Test Card Box -->
-              <div style="background-color:#f0fdfa;border:1.5px solid #a7f3d0;border-radius:14px;padding:22px;margin:0 0 26px;">
-                <span style="display:inline-block;background-color:#0f766e;color:#ffffff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
-                  Latest Exam Pattern
-                </span>
-                <h2 style="font-size:19px;color:#042f2e;margin:4px 0 14px;font-weight:800;line-height:1.35;">
-                  ${testTitle}
-                </h2>
-                
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;border-top:1px dashed #99f6e4;padding-top:12px;">
-                  <tr>
-                    <td style="padding:6px 0;font-size:14px;color:#334155;font-weight:600;">
-                      ⏱ Duration: <span style="color:#0f766e;font-weight:700;">${durationMinutes} mins</span>
-                    </td>
-                    <td style="padding:6px 0;font-size:14px;color:#334155;font-weight:600;text-align:right;">
-                      📝 Questions: <span style="color:#0f766e;font-weight:700;">${questionCount}</span>
-                    </td>
-                  </tr>
-                </table>
-              </div>
-
-              <!-- Main Call To Action Button -->
-              <div style="text-align:center;margin:28px 0 24px;">
-                <a href="${testUrl}" style="display:inline-block;background:linear-gradient(135deg, #0f766e 0%, #042f2e 100%);color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:15px 36px;border-radius:12px;box-shadow:0 4px 12px rgba(15,118,110,0.3);letter-spacing:0.01em;">
-                  👉 Start Mock Test Now
+              <!-- CTA Button -->
+              <div style="margin:0 0 24px;">
+                <a href="${htmlTestUrl}" style="display:inline-block;background-color:#4f46e5;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:6px;">
+                  Start Mock Test
                 </a>
               </div>
 
-              <!-- Why Take Test Highlights -->
-              <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:24px 0 0;">
-                <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">
-                  What you get with this test:
-                </p>
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                  <tr>
-                    <td style="padding:3px 0;font-size:13px;color:#475569;line-height:1.4;">
-                      ⚡ <strong>Real exam interface:</strong> Timed practice with negative marking simulation
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px 0;font-size:13px;color:#475569;line-height:1.4;">
-                      📊 <strong>Instant statewide percentile:</strong> Compare your score with top aspirants
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px 0;font-size:13px;color:#475569;line-height:1.4;">
-                      💡 <strong>Detailed explanations:</strong> Comprehensive solutions for every single question
-                    </td>
-                  </tr>
-                </table>
-              </div>
+              <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+                You can take this test anytime and check your score, accuracy, and question-wise explanations right after submitting.
+              </p>
 
-              <p style="font-size:14px;color:#64748b;line-height:1.5;margin:24px 0 0;text-align:center;">
-                All the best for your examination preparation!
-                <br>
-                <strong style="color:#0f172a;">Team ${siteName}</strong>
+              <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">
+                Best regards,<br>
+                Team ${htmlSiteName}
               </p>
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Simple Footer -->
           <tr>
-            <td style="background-color:#f8fafc;padding:22px 36px;border-top:1px solid #e2e8f0;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#64748b;line-height:1.6;">
-                You received this alert because you are a registered student practicing ${examName} tests on ${siteName}.
-              </p>
-              <p style="margin:8px 0 0;font-size:12px;">
-                <a href="https://varadhiprep.in" style="color:#0f766e;font-weight:600;text-decoration:none;">
-                  Visit Varadhi Prep
-                </a>
-                <span style="color:#cbd5e1;margin:0 8px;">·</span>
-                <a href="${testUrl}" style="color:#0f766e;font-weight:600;text-decoration:none;">
-                  Take Test
-                </a>
-              </p>
-              <p style="margin:12px 0 0;font-size:11px;color:#94a3b8;">
-                © ${new Date().getFullYear()} ${siteName} · State Competitive Examination Preparation Platform
-              </p>
+            <td style="background-color:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.5;">
+              You received this email because you previously practiced ${htmlExamName} tests on
+              <a href="https://varadhiprep.in" style="color:#4f46e5;text-decoration:none;">${htmlSiteName}</a>.
             </td>
           </tr>
 

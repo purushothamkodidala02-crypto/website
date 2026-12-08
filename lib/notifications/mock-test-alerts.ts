@@ -2,7 +2,11 @@ import { studentFacingMockTestTitle } from "@/lib/exam-catalog";
 import { mockTestUrl } from "@/lib/public-urls";
 import { absoluteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildMockTestNotificationEmail, formatMockTestNotificationSubject } from "./email-template";
+import {
+  buildMockTestNotificationEmail,
+  formatMockTestNotificationSubject,
+  formatUnpaddedMockTestLabel,
+} from "./email-template";
 import {
   prioritizeCandidateRecipients,
   type CandidateRecipient,
@@ -12,6 +16,7 @@ import {
 export {
   buildMockTestNotificationEmail,
   formatMockTestNotificationSubject,
+  formatUnpaddedMockTestLabel,
   prioritizeCandidateRecipients,
   type CandidateRecipient,
   type RecipientPriorityTier,
@@ -31,6 +36,9 @@ export type MockTestNotificationPreview = {
   mockTestTitle: string;
   examName: string;
   paperName: string;
+  subjectName: string | null;
+  seriesNumber: number;
+  mockTestNumberLabel: string;
   targetUrl: string;
   durationMinutes: number;
   questionCount: number;
@@ -96,10 +104,13 @@ export async function fetchMockTestWithDetails(mockTestId: string) {
       duration_minutes,
       target_question_count,
       series_number,
+      test_scope,
       status,
       paper_id,
       subject_id,
+      subject_section_id,
       subjects(name),
+      subject_sections(name),
       papers!inner(
         id,
         name,
@@ -137,10 +148,12 @@ export async function fetchMockTestWithDetails(mockTestId: string) {
   type JoinedGroup = { id: string; name: string; slug: string; exam_id: string; exams: JoinedExam | JoinedExam[] };
   type JoinedPaper = { id: string; name: string; slug: string; exam_group_id: string; exam_groups: JoinedGroup | JoinedGroup[] };
   type JoinedSubject = { name: string };
+  type JoinedSection = { name: string };
 
   const joined = test as typeof test & {
     papers?: JoinedPaper | JoinedPaper[] | null;
     subjects?: JoinedSubject | JoinedSubject[] | null;
+    subject_sections?: JoinedSection | JoinedSection[] | null;
   };
 
   const paper = unwrapRelation(joined.papers);
@@ -156,13 +169,23 @@ export async function fetchMockTestWithDetails(mockTestId: string) {
   if (!state) throw new Error("State associated with exam not found");
 
   const subject = unwrapRelation(joined.subjects);
-  const subjectName: string | null = subject?.name ?? null;
+  const section = unwrapRelation(joined.subject_sections);
+  const rawSubjectName: string | null = subject?.name ?? null;
+  const sectionName: string | null = section?.name ?? null;
+  const subjectName: string | null = rawSubjectName
+    ? sectionName
+      ? `${rawSubjectName} (${sectionName})`
+      : rawSubjectName
+    : null;
+  const seriesNumber = Number(test.series_number ?? 1);
+  const testScope = (test as { test_scope?: string | null }).test_scope ?? null;
 
   const formattedTitle = studentFacingMockTestTitle({
     examName: group.name,
     paperLabel: paper.name,
-    seriesNumber: test.series_number,
-    subjectName,
+    seriesNumber,
+    subjectName: rawSubjectName,
+    sectionName,
   });
 
   const relativeUrl = mockTestUrl(state.slug, group.slug, paper.slug, test.slug);
@@ -175,7 +198,8 @@ export async function fetchMockTestWithDetails(mockTestId: string) {
       slug: test.slug,
       duration_minutes: test.duration_minutes,
       target_question_count: test.target_question_count,
-      series_number: test.series_number,
+      series_number: seriesNumber,
+      test_scope: testScope,
       status: test.status,
       paper_id: test.paper_id,
       subject_id: test.subject_id,
@@ -204,6 +228,9 @@ export async function fetchMockTestWithDetails(mockTestId: string) {
       code: state.code,
       slug: state.slug,
     },
+    subjectName,
+    seriesNumber,
+    testScope,
     formattedTitle,
     targetUrl,
   };
@@ -333,6 +360,9 @@ export async function previewMockTestNotification(mockTestId: string): Promise<M
     mockTestTitle: details.formattedTitle,
     examName: details.group.name,
     paperName: details.paper.name,
+    subjectName: details.subjectName,
+    seriesNumber: details.seriesNumber,
+    mockTestNumberLabel: formatUnpaddedMockTestLabel(details.seriesNumber),
     targetUrl: details.targetUrl,
     durationMinutes: details.test.duration_minutes,
     questionCount: details.test.target_question_count,
@@ -359,6 +389,9 @@ export async function previewMockTestNotification(mockTestId: string): Promise<M
     })),
     emailSubject: formatMockTestNotificationSubject({
       examName: details.group.name,
+      subjectName: details.subjectName,
+      seriesNumber: details.seriesNumber,
+      testScope: details.testScope,
       testTitle: details.formattedTitle,
     }),
   };
@@ -429,6 +462,9 @@ export async function sendMockTestNotifications({
   const templateEmail = buildMockTestNotificationEmail({
     studentName: "{{ params.studentName }}",
     examName: details.group.name,
+    subjectName: details.subjectName,
+    seriesNumber: details.seriesNumber,
+    testScope: details.testScope,
     testTitle: details.formattedTitle,
     testUrl: details.targetUrl,
     durationMinutes: details.test.duration_minutes,
@@ -514,6 +550,9 @@ export async function sendMockTestNotifications({
   const emailMeta = buildMockTestNotificationEmail({
     studentName: "Student",
     examName: details.group.name,
+    subjectName: details.subjectName,
+    seriesNumber: details.seriesNumber,
+    testScope: details.testScope,
     testTitle: details.formattedTitle,
     testUrl: details.targetUrl,
     durationMinutes: details.test.duration_minutes,
@@ -528,6 +567,8 @@ export async function sendMockTestNotifications({
     metadata: {
       exam_name: details.group.name,
       paper_name: details.paper.name,
+      subject_name: details.subjectName,
+      series_number: details.seriesNumber,
       mock_title: details.formattedTitle,
       attempted_count: recipients.length,
       failed_count: failedCount,

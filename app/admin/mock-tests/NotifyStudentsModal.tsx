@@ -422,17 +422,38 @@ export function NotifyStudentsModal({
                     </div>
                   )}
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
-                    <p className="font-bold text-slate-700">Email Subject Preview:</p>
-                    <p className="mt-1 text-slate-900 font-mono text-[11px] bg-slate-50 p-2 rounded-md border border-slate-100 break-words">
-                      {preview.emailSubject ??
-                        (preview.mockTestTitle.toLowerCase().startsWith(preview.examName.toLowerCase())
-                          ? `🎯 New Mock Test Live: ${preview.mockTestTitle} | Varadhi Prep`
-                          : `🎯 New Mock Test Live: ${preview.examName} - ${preview.mockTestTitle} | Varadhi Prep`)}
-                    </p>
-                    <p className="mt-2 text-[11px] text-slate-500">
-                      Includes details: {preview.durationMinutes} mins, {preview.questionCount} questions, and direct test attempt link.
-                    </p>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs space-y-2.5">
+                    <div>
+                      <p className="font-bold text-slate-700">Email Subject Preview:</p>
+                      <p className="mt-1 text-slate-900 font-mono text-[11px] bg-slate-50 p-2 rounded-md border border-slate-100 break-words">
+                        {preview.emailSubject ??
+                          (preview.subjectName
+                            ? `New Mock Test: ${preview.examName} - ${preview.subjectName} - ${preview.mockTestNumberLabel}`
+                            : `New Mock Test: ${preview.examName} - ${preview.mockTestNumberLabel}`)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-2.5">
+                      <p className="font-bold text-slate-900 text-[11px] uppercase tracking-wider mb-1.5">
+                        Email Body Details Preview
+                      </p>
+                      <dl className="grid grid-cols-[96px_1fr] gap-x-2 gap-y-1 text-[11px]">
+                        <dt className="font-semibold text-slate-500">Exam Name:</dt>
+                        <dd className="font-bold text-slate-900">{preview.examName}</dd>
+                        <dt className="font-semibold text-slate-500">
+                          {preview.subjectName ? "Subject:" : "Test Format:"}
+                        </dt>
+                        <dd className="font-bold text-indigo-700">
+                          {preview.subjectName ?? "Full Length"}
+                        </dd>
+                        <dt className="font-semibold text-slate-500">Test Number:</dt>
+                        <dd className="font-bold text-slate-900">{preview.mockTestNumberLabel}</dd>
+                        <dt className="font-semibold text-slate-500">Duration:</dt>
+                        <dd className="font-semibold text-slate-700">{preview.durationMinutes} mins</dd>
+                        <dt className="font-semibold text-slate-500">Questions:</dt>
+                        <dd className="font-semibold text-slate-700">{preview.questionCount}</dd>
+                      </dl>
+                    </div>
                   </div>
                 </>
               )}
