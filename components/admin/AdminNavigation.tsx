@@ -651,7 +651,7 @@ export function AdminNavigation(props: {
               role="dialog"
               aria-modal="true"
               aria-label="Admin side navigation"
-              className={`absolute inset-y-0 left-0 flex h-full w-[min(22rem,88vw)] flex-col overscroll-contain border-r border-teal-100 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out ${
+              className={`absolute inset-y-0 left-0 flex h-full w-[min(22rem,88vw)] flex-col overscroll-contain touch-none border-r border-teal-100 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out ${
                 mobileOpen ? "translate-x-0" : "-translate-x-full"
               }`}
             >
@@ -672,7 +672,7 @@ export function AdminNavigation(props: {
               </div>
 
               {/* Drawer Navigation Links */}
-              <div ref={mobileNavRef} className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain touch-pan-y px-4 py-5 space-y-6 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
+              <div ref={mobileNavRef} className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-5 space-y-6 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
                 <NavigationLinks
                   badges={badges}
                   onLinkClick={handleDrawerClose}

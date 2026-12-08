@@ -43,9 +43,10 @@ test("shouldAllowDrawerScroll blocks background and boundary scroll chaining", (
 });
 
 test("public and admin side panels wire scroll locking, backdrop touch isolation, and inert closed states", async () => {
-  const [publicMenu, adminNav] = await Promise.all([
+  const [publicMenu, adminNav, scrollLock] = await Promise.all([
     read("components/site/PublicNavigationMenu.tsx"),
     read("components/admin/AdminNavigation.tsx"),
+    read("lib/ui/drawer-scroll-lock.ts"),
   ]);
 
   for (const [label, source] of [
@@ -55,10 +56,13 @@ test("public and admin side panels wire scroll locking, backdrop touch isolation
     assert.match(source, /useDrawerScrollLock/, `${label} must lock root scrolling while open`);
     assert.match(source, /useBackdropTapGuard/, `${label} must ignore accidental drag-clicks on backdrop`);
     assert.match(source, /overscroll-none touch-none/, `${label} backdrop must disable touch panning/overscroll`);
-    assert.match(source, /overscroll-contain touch-pan-y/, `${label} scroll area must contain vertical scrolling`);
+    assert.match(source, /overscroll-contain touch-none/, `${label} panel must block default touch panning outside scrollable links`);
+    assert.match(source, /overscroll-contain/, `${label} scroll area must contain vertical scrolling`);
     assert.match(source, /focus\(\{\s*preventScroll:\s*true\s*\}\)/, `${label} focus must not scroll background`);
   }
 
+  assert.match(scrollLock, /body\.style\.position = "fixed"/);
+  assert.match(scrollLock, /container\.style\.touchAction = canScroll \? "pan-y" : "none"/);
   assert.match(adminNav, /inert=\{!mobileOpen\}/);
   assert.match(publicMenu, /inert=\{!open\}/);
 });

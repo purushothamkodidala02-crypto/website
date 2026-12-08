@@ -149,7 +149,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
           aria-modal="true"
           aria-label="Site navigation"
           inert={!open}
-          className={`absolute left-0 top-0 flex h-dvh w-[min(21rem,88vw)] flex-col overscroll-contain border-r border-teal-100 bg-gradient-to-b from-white via-white to-teal-50/60 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute left-0 top-0 flex h-dvh w-[min(21rem,88vw)] flex-col overscroll-contain touch-none border-r border-teal-100 bg-gradient-to-b from-white via-white to-teal-50/60 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex items-center justify-between border-b border-teal-100 px-5 py-4">
             <div>
@@ -166,7 +166,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
             </button>
           </div>
 
-          <nav ref={navRef} className="font-sans flex-1 space-y-2 overflow-y-auto overscroll-contain touch-pan-y p-4" aria-label="Sidebar navigation">
+          <nav ref={navRef} className="font-sans flex-1 space-y-2 overflow-y-auto overscroll-contain p-4" aria-label="Sidebar navigation">
             {visibleItems.map((item) => {
               const tone = navigationIconStyles[item.icon];
               const isCurrentPage = item.href === "/"
