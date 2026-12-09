@@ -365,12 +365,6 @@ a {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .student-card:is(a, button):hover,
-  .student-card.student-card-interactive:hover {
-    transform: translateY(-2px);
-  }
-}
 
 @keyframes student-card-enter {
   from { opacity: 0; transform: translateY(6px); }

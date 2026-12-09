@@ -864,7 +864,7 @@ export default async function MockTestsPage(
                       <Link
                         key={sub.id}
                         href={subjectUrl(selectedState.slug, selectedExam.slug, selectedPaper.slug, sub.slug)}
-                        className="student-card group flex min-w-0 flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99]"
+                        className="student-card group flex min-w-0 flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md active:scale-[0.99]"
                       >
                         <div className="min-w-0">
                           <div className="flex items-start justify-between gap-2">
@@ -929,7 +929,7 @@ export default async function MockTestsPage(
                           section: sec.slug,
                           page: undefined,
                         })}
-                        className="student-card group flex min-w-0 flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99]"
+                        className="student-card group flex min-w-0 flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md active:scale-[0.99]"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">

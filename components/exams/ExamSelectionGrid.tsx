@@ -127,7 +127,7 @@ function ExamCards({ exams }: { exams: ExamSelectionItem[] }) {
           key={exam.id}
           href={exam.href}
           prefetch={false}
-          className="student-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md hover:shadow-slate-900/8 hover:-translate-y-0.5"
+          className="student-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-teal-400 hover:shadow-md hover:shadow-slate-900/8"
         >
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-600/0 via-teal-500/35 to-teal-600/0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
