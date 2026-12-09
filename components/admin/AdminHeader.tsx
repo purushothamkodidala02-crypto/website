@@ -4,7 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { resolveStudentDisplayInfo } from "@/lib/student-name";
 
-const PATH_TITLES: Record<string, { parent?: string; title: string }> = {
+type BreadcrumbInfo = {
+  parent?: string;
+  parentHref?: string;
+  title: string;
+};
+
+const PATH_TITLES: Record<string, BreadcrumbInfo> = {
   "/admin": { title: "Overview" },
   "/admin/mock-tests": { parent: "Assessments", title: "Mock Tests" },
   "/admin/questions": { parent: "Content Bank", title: "Question Bank" },
@@ -22,52 +28,52 @@ const PATH_TITLES: Record<string, { parent?: string; title: string }> = {
   "/admin/surveys": { parent: "Feedback", title: "Student Surveys & Feedback" },
 };
 
-function getBreadcrumb(pathname: string): { parent?: string; title: string } {
+function getBreadcrumb(pathname: string): BreadcrumbInfo {
   if (PATH_TITLES[pathname]) return PATH_TITLES[pathname];
 
   if (pathname.startsWith("/admin/mock-tests/")) {
     if (pathname.endsWith("/questions")) {
-      return { parent: "Mock Tests", title: "Manage Questions" };
+      return { parent: "Mock Tests", parentHref: "/admin/mock-tests", title: "Manage Questions" };
     }
     if (pathname.endsWith("/preview")) {
-      return { parent: "Mock Tests", title: "Preview Test" };
+      return { parent: "Mock Tests", parentHref: "/admin/mock-tests", title: "Preview Test" };
     }
     if (pathname.endsWith("/edit")) {
-      return { parent: "Mock Tests", title: "Edit Configuration" };
+      return { parent: "Mock Tests", parentHref: "/admin/mock-tests", title: "Edit Configuration" };
     }
-    return { parent: "Assessments", title: "Mock Test Workspace" };
+    return { parent: "Mock Tests", parentHref: "/admin/mock-tests", title: "Mock Test Workspace" };
   }
 
   if (pathname.startsWith("/admin/questions/") && pathname.endsWith("/edit")) {
-    return { parent: "Question Bank", title: "Edit Question" };
+    return { parent: "Question Bank", parentHref: "/admin/questions", title: "Edit Question" };
   }
 
   if (pathname.startsWith("/admin/subjects/") && pathname.endsWith("/edit")) {
-    return { parent: "Subjects", title: "Edit Subject" };
+    return { parent: "Subjects", parentHref: "/admin/subjects", title: "Edit Subject" };
   }
 
   if (pathname.startsWith("/admin/access/") && pathname.endsWith("/edit")) {
-    return { parent: "Exam Series", title: "Edit Access Series" };
+    return { parent: "Exam Series", parentHref: "/admin/access", title: "Edit Access Series" };
   }
 
   if (pathname.startsWith("/admin/exams/") && pathname.endsWith("/edit")) {
-    return { parent: "Exam Catalogue", title: "Edit Category" };
+    return { parent: "Exam Catalogue", parentHref: "/admin/exams", title: "Edit Category" };
   }
 
   if (pathname.startsWith("/admin/groups/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", title: "Edit Exam & Papers" };
+    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Exam & Papers" };
   }
 
   if (pathname.startsWith("/admin/papers/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", title: "Edit Paper" };
+    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Paper" };
   }
 
   if (pathname.startsWith("/admin/specializations/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", title: "Edit Specialization" };
+    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Specialization" };
   }
 
   if (pathname.startsWith("/admin/surveys/")) {
-    return { parent: "Feedback", title: "Survey Editor & Responses" };
+    return { parent: "Feedback", parentHref: "/admin/surveys", title: "Survey Editor & Responses" };
   }
 
   return { title: "Administration" };
@@ -102,46 +108,65 @@ export function AdminHeader({
     .toUpperCase() || identity.avatarLetter;
 
   return (
-    <header className="sticky top-0 z-20 hidden min-h-16 items-center justify-between gap-4 border-b border-teal-100 bg-white/90 px-5 py-3 shadow-2xs backdrop-blur-xl md:flex sm:px-8">
+    <header className="sticky top-0 z-20 hidden min-h-16 items-center justify-between gap-4 border-b border-slate-200/90 bg-white/95 px-5 py-3 backdrop-blur-xl md:flex sm:px-8">
       {/* Left: Sidebar Toggle (when collapsed) + Breadcrumbs */}
-      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+      <div className="flex items-center gap-3 min-w-0">
         {collapsed && (
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Open navigation ( [ )"
             title="Open navigation ( [ )"
-            className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-teal-200 bg-white text-teal-800 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[#0a2922] transition-colors hover:bg-slate-100 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-5 w-5 fill-none stroke-current"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+            >
+              <path d="M4 6.75h16" />
+              <path d="M4 12h11.5" />
+              <path d="M4 17.25h14.5" />
             </svg>
           </button>
         )}
 
         {/* Dynamic Breadcrumbs */}
-        <nav aria-label="Breadcrumbs" className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm font-semibold text-slate-500 min-w-0 leading-snug">
+        <nav aria-label="Breadcrumbs" className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm min-w-0 leading-snug">
           <Link
             href="/admin"
-            className="text-slate-600 hover:text-teal-800 transition font-bold shrink-0"
+            prefetch={false}
+            className="font-medium text-slate-500 hover:text-teal-800 transition-colors shrink-0"
           >
             Admin
           </Link>
 
           {breadcrumb.parent && (
             <>
-              <span aria-hidden="true" className="text-slate-300">/</span>
-              <span className="text-slate-600 break-words">{breadcrumb.parent}</span>
+              <span aria-hidden="true" className="text-slate-300 select-none">›</span>
+              {breadcrumb.parentHref ? (
+                <Link
+                  href={breadcrumb.parentHref}
+                  prefetch={false}
+                  className="font-medium text-slate-600 hover:text-teal-800 transition-colors break-words"
+                >
+                  {breadcrumb.parent}
+                </Link>
+              ) : (
+                <span className="font-medium text-slate-500 break-words">{breadcrumb.parent}</span>
+              )}
             </>
           )}
 
-          <span aria-hidden="true" className="text-slate-300">/</span>
-          <span className="font-bold text-slate-900 break-words">{breadcrumb.title}</span>
+          <span aria-hidden="true" className="text-slate-300 select-none">›</span>
+          <span className="font-semibold text-slate-900 break-words">{breadcrumb.title}</span>
         </nav>
       </div>
 
       {/* Right: Student Portal & User Profile */}
-      <div className="flex min-w-0 items-center gap-2 sm:gap-2.5 shrink-0">
+      <div className="flex min-w-0 items-center gap-3 shrink-0">
 
         {/* Student Portal Quick Link */}
         <Link
@@ -149,9 +174,9 @@ export function AdminHeader({
           target="_blank"
           rel="noreferrer"
           title="Open public student portal in new tab"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200/90 bg-teal-50/70 px-3 text-xs font-bold text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-100"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-teal-700/30 hover:bg-slate-50 hover:text-teal-800"
         >
-          <svg className="h-3.5 w-3.5 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.85}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
           </svg>
           <span className="hidden sm:inline">Student View</span>
@@ -159,16 +184,16 @@ export function AdminHeader({
 
         {/* Admin User Info */}
         <div
-          className="hidden min-h-8 min-w-0 md:flex items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 py-1 text-xs"
+          className="hidden min-w-0 md:flex items-center gap-2 border-l border-slate-200 pl-3 text-xs"
           title={userEmail ? `${identity.displayName} (${userEmail})` : identity.displayName}
         >
-          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0a2922] font-bold text-white text-[10px]">
+          <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-teal-800 font-semibold text-white text-[11px]">
             {initials}
           </div>
-          <span className="font-bold text-slate-800 whitespace-nowrap lg:hidden">
+          <span className="font-medium text-slate-800 whitespace-nowrap lg:hidden">
             {identity.firstName}
           </span>
-          <span className="hidden lg:inline font-bold text-slate-800 max-w-44 xl:max-w-60 truncate">
+          <span className="hidden lg:inline font-medium text-slate-800 max-w-44 xl:max-w-60 truncate">
             {identity.displayName}
           </span>
         </div>

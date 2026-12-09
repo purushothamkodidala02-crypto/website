@@ -44,4 +44,9 @@ test("admin navigation sidebar maintains correct active state isolation and dist
   // 7. BrandLockup does not truncate Varadhi Prep to ellipsis
   assert.match(brandContent, /whitespace-nowrap[\s\S]*?Varadhi Prep/);
   assert.doesNotMatch(brandContent, /truncate[\s\S]*?Varadhi Prep/);
+
+  // 8. AdminHeader renders clickable parent breadcrumb links (e.g. Mock Tests -> /admin/mock-tests)
+  const headerContent = await read("components/admin/AdminHeader.tsx");
+  assert.match(headerContent, /parent:\s*"Mock Tests",\s*parentHref:\s*"\/admin\/mock-tests"/);
+  assert.match(headerContent, /href=\{breadcrumb\.parentHref\}/);
 });
