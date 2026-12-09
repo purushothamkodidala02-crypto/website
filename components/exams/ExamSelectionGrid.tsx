@@ -145,11 +145,6 @@ function ExamCards({ exams }: { exams: ExamSelectionItem[] }) {
             <h3 className="font-display mt-3.5 text-lg font-bold leading-snug text-slate-950 group-hover:text-teal-950 transition break-words">
               {exam.name}
             </h3>
-            {exam.teluguName && (
-              <p lang="te" className="font-telugu mt-1 text-xs font-semibold text-teal-800 break-words">
-                {exam.teluguName}
-              </p>
-            )}
             <p className="mt-1 text-xs leading-relaxed text-slate-500 break-words">{exam.contextLabel}</p>
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">

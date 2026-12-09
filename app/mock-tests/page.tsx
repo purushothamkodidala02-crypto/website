@@ -602,11 +602,6 @@ export default async function MockTestsPage(
                         <h3 className="font-display mt-3 text-lg font-bold text-slate-900">
                           {displayExamTitle}
                         </h3>
-                        {item.teluguData && (
-                          <p className="mt-1 text-xs font-semibold text-teal-800">
-                            {item.teluguData.teluguName}
-                          </p>
-                        )}
                         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                           {item.exam.description?.trim() ||
                             item.teluguData?.bilingualDescription ||

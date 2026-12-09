@@ -12,20 +12,20 @@ type BreadcrumbInfo = {
 
 const PATH_TITLES: Record<string, BreadcrumbInfo> = {
   "/admin": { title: "Overview" },
-  "/admin/mock-tests": { parent: "Assessments", title: "Mock Tests" },
-  "/admin/questions": { parent: "Content Bank", title: "Question Bank" },
-  "/admin/similarity": { parent: "Quality", title: "Similarity Scanner" },
-  "/admin/excel-import-guide": { parent: "Tools", title: "Excel Import Guide" },
-  "/admin/question-reports": { parent: "Quality", title: "Question Reports" },
-  "/admin/exams": { parent: "Curriculum", title: "Exam Catalogue" },
-  "/admin/groups": { parent: "Curriculum", title: "Exams & Papers" },
-  "/admin/subjects": { parent: "Curriculum", title: "Subjects & Syllabus" },
-  "/admin/exam-pages": { parent: "Curriculum", title: "Public Pages" },
-  "/admin/access": { parent: "Commerce", title: "Exam Series & Access" },
-  "/admin/students": { parent: "Users", title: "Registrations & Sales" },
-  "/admin/results": { parent: "Assessments", title: "Results & Submissions" },
-  "/admin/growth-settings": { parent: "Commerce", title: "Help Us Grow Pop-up" },
-  "/admin/surveys": { parent: "Feedback", title: "Student Surveys & Feedback" },
+  "/admin/mock-tests": { title: "Mock Tests" },
+  "/admin/questions": { title: "Question Bank" },
+  "/admin/similarity": { title: "Similarity Scanner" },
+  "/admin/excel-import-guide": { title: "Excel Import Guide" },
+  "/admin/question-reports": { title: "Question Reports" },
+  "/admin/exams": { title: "Exam Catalogue" },
+  "/admin/groups": { title: "Exams & Papers" },
+  "/admin/subjects": { title: "Subjects & Syllabus" },
+  "/admin/exam-pages": { title: "Public Pages" },
+  "/admin/access": { title: "Exam Series & Access" },
+  "/admin/students": { title: "Registrations & Sales" },
+  "/admin/results": { title: "Results & Submissions" },
+  "/admin/growth-settings": { title: "Help Us Grow Pop-up" },
+  "/admin/surveys": { title: "Student Surveys & Feedback" },
 };
 
 function getBreadcrumb(pathname: string): BreadcrumbInfo {
@@ -61,19 +61,19 @@ function getBreadcrumb(pathname: string): BreadcrumbInfo {
   }
 
   if (pathname.startsWith("/admin/groups/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Exam & Papers" };
+    return { parent: "Exams & Papers", parentHref: "/admin/groups", title: "Edit Exam & Papers" };
   }
 
   if (pathname.startsWith("/admin/papers/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Paper" };
+    return { parent: "Exams & Papers", parentHref: "/admin/groups", title: "Edit Paper" };
   }
 
   if (pathname.startsWith("/admin/specializations/") && pathname.endsWith("/edit")) {
-    return { parent: "Curriculum", parentHref: "/admin/groups", title: "Edit Specialization" };
+    return { parent: "Exams & Papers", parentHref: "/admin/groups", title: "Edit Specialization" };
   }
 
   if (pathname.startsWith("/admin/surveys/")) {
-    return { parent: "Feedback", parentHref: "/admin/surveys", title: "Survey Editor & Responses" };
+    return { parent: "Surveys", parentHref: "/admin/surveys", title: "Survey Editor & Responses" };
   }
 
   return { title: "Administration" };

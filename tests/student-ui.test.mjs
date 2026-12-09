@@ -259,6 +259,10 @@ test("self-hosted Telugu fonts, catalog filters, and removed user display prefer
   assert.match(homeBrowser, /Filter exams by state/);
   assert.match(catalogGrid, /Filter tests on this page/);
   assert.match(mockTestsPage, /SubjectFilterRibbon/);
+  assert.doesNotMatch(examGrid, /exam\.teluguName\s*&&/);
+  assert.doesNotMatch(mockTestsPage, /item\.teluguData\.teluguName/);
+  const homePage = await read("app/page.tsx");
+  assert.doesNotMatch(homePage, /teluguSubtitle\s*&&/);
 });
 
 test("Google sign-in pending overlay, native progress spinner, and server-resolved admin MFA avoid stuck rotations", async () => {

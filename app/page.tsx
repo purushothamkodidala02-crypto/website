@@ -132,11 +132,6 @@ export default async function Home() {
               <h3 className="font-display mt-3.5 text-base font-bold leading-snug text-slate-900 group-hover:text-teal-950 transition break-words">
                 {fullExamName}
               </h3>
-              {teluguSubtitle && (
-                <p lang="te" className="font-telugu mt-1 text-xs font-semibold leading-relaxed text-teal-800 break-words">
-                  {teluguSubtitle}
-                </p>
-              )}
             </div>
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
               <span className="min-w-0 font-medium text-slate-500">
