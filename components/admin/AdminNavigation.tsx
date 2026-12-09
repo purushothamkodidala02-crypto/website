@@ -224,17 +224,14 @@ export function NavigationLinks({
   const pathname = usePathname();
 
   return (
-    <div className="space-y-5">
-      {ADMIN_SECTIONS.map((section) => {
+    <div className="space-y-4">
+      {ADMIN_SECTIONS.map((section, sectionIndex) => {
         return (
-          <section key={section.label} className="space-y-1">
-            <div className="flex items-center justify-between px-3 py-1">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-800">
-                {section.label}
-              </p>
-            </div>
-
-            <div className="space-y-0.5">
+          <section
+            key={section.label}
+            className={sectionIndex > 0 ? "border-t border-slate-100 pt-3.5 space-y-0.5" : "space-y-0.5"}
+          >
+            <div className="space-y-1">
               {section.links.map((link) => {
                 const active = isActive(pathname, link.href);
                 const isReportsLink = link.href === "/admin/question-reports";
@@ -258,18 +255,18 @@ export function NavigationLinks({
                     href={link.href}
                     prefetch={false}
                     onClick={onLinkClick}
-                    className={`group relative flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-sm font-bold transition duration-150 ${
+                    className={`group relative flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-sm transition-colors duration-150 ${
                       active
-                        ? "bg-teal-700 text-white shadow-xs font-bold"
-                        : "text-slate-700 hover:bg-teal-50 hover:text-teal-950"
+                        ? "bg-teal-800 font-semibold text-white shadow-xs"
+                        : "font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-950"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition ${
+                        className={`shrink-0 transition-colors ${
                           active
-                            ? "bg-white/15 text-white"
-                            : "text-teal-800 group-hover:text-teal-950"
+                            ? "text-white"
+                            : "text-slate-500 group-hover:text-teal-800"
                         }`}
                       >
                         <NavIcon name={link.icon} />
@@ -280,14 +277,12 @@ export function NavigationLinks({
 
                     {showBadge && (
                       <span
-                        className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black tracking-tight ${
+                        className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${
                           isReportsLink
-                            ? active
-                              ? "bg-amber-400 text-slate-950"
-                              : "bg-amber-100 text-amber-900 border border-amber-200"
+                            ? "bg-amber-100 text-amber-900 border border-amber-200"
                             : active
-                              ? "bg-white/20 text-white"
-                              : "bg-teal-100 text-teal-800 border border-teal-200"
+                              ? "bg-white text-teal-900"
+                              : "bg-slate-100 text-slate-700 border border-slate-200"
                         }`}
                       >
                         {badgeCount > 99 ? "99+" : badgeCount}
@@ -503,16 +498,17 @@ export function AdminNavigation(props: {
       ======================================================== */}
       <aside
         aria-label="Admin desktop navigation"
-        className={`fixed inset-y-0 left-0 z-30 hidden md:flex flex-col border-r border-teal-100 bg-white text-slate-900 shadow-xl transition-transform duration-200 ease-in-out w-72 ${
+        className={`fixed inset-y-0 left-0 z-30 hidden md:flex flex-col border-r border-slate-200/90 bg-white text-slate-900 transition-transform duration-200 ease-in-out w-72 ${
           collapsed ? "-translate-x-full pointer-events-none" : "translate-x-0"
         }`}
       >
         {/* Sidebar Header Brand Lockup */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-teal-100 px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-4">
           <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
             <BrandLockup
               context="admin"
-              markClassName="h-8 w-8 shrink-0 drop-shadow-xs"
+              markClassName="h-9 w-9 shrink-0"
+              hideTagline
             />
           </Link>
 
@@ -521,7 +517,7 @@ export function AdminNavigation(props: {
             onClick={onToggle}
             title="Collapse sidebar ( [ )"
             aria-label="Collapse sidebar"
-            className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-teal-50 hover:text-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
@@ -530,7 +526,7 @@ export function AdminNavigation(props: {
         </div>
 
         {/* Scrollable Navigation Links */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-4 space-y-5 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto px-3.5 py-4 space-y-4 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.200)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
           <NavigationLinks
             badges={badges}
             collapsed={collapsed}
@@ -538,42 +534,45 @@ export function AdminNavigation(props: {
         </div>
 
         {/* Sidebar Bottom Actions */}
-        <div className="shrink-0 border-t border-teal-100 bg-slate-50/50 p-3 space-y-2">
-          {/* Student Portal shortcut */}
-          <Link
-            href="/"
-            target="_blank"
-            rel="noreferrer"
-            title={collapsed ? "Student portal (Open in new tab)" : "Student portal (Open in new tab)"}
-            className="flex items-center justify-between rounded-xl border border-teal-200/80 bg-white px-3 py-2 text-xs font-bold text-teal-900 shadow-2xs hover:bg-teal-50 transition"
-          >
-            <span className="flex items-center gap-2">
-              <span className="grid h-5 w-5 place-items-center rounded bg-teal-50 text-teal-800">
-                <NavIcon name="portal" />
-              </span>
-              <span>Student Portal</span>
-            </span>
-            <span className="text-[10px] font-bold text-teal-700">↗</span>
-          </Link>
-
+        <div className="shrink-0 border-t border-slate-100 bg-white p-3.5 space-y-3">
           {/* Admin identity & status */}
-          <div className="flex items-start gap-2.5 pt-1 px-1">
-            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-teal-700 text-[11px] font-black text-white shadow-2xs">
+          <div className="flex items-start gap-2.5">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#0a2922] text-[11px] font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-900 leading-snug break-words">
+              <p className="text-xs font-semibold text-slate-900 leading-snug break-words">
                 {identity.displayName}
               </p>
               {userEmail && (
-                <p className="text-[10px] font-medium text-slate-500 break-all leading-snug">
+                <p className="text-[11px] text-slate-500 break-all leading-snug">
                   {userEmail}
                 </p>
               )}
-              <p className="mt-0.5 text-[10px] font-semibold text-teal-800">
-                MFA Active
-              </p>
             </div>
+          </div>
+
+          {/* Student Portal shortcut & Logout */}
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <Link
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              title={collapsed ? "Student portal (Open in new tab)" : "Student portal (Open in new tab)"}
+              className="flex flex-1 items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100"
+            >
+              <span className="flex items-center gap-2">
+                <span className="text-slate-500">
+                  <NavIcon name="portal" />
+                </span>
+                <span>Student Portal</span>
+              </span>
+              <span className="text-[11px] text-teal-800">↗</span>
+            </Link>
+            <LogoutButton
+              allowMultipleDevices
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50/80 hover:text-rose-700 disabled:opacity-50"
+            />
           </div>
         </div>
       </aside>
@@ -615,10 +614,6 @@ export function AdminNavigation(props: {
               <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
           </button>
-          <LogoutButton
-            allowMultipleDevices
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200/80 bg-teal-50/60 px-3 text-xs font-bold text-teal-800 hover:bg-teal-100 hover:text-teal-950 disabled:opacity-50"
-          />
         </div>
       </div>
 
@@ -651,28 +646,28 @@ export function AdminNavigation(props: {
               role="dialog"
               aria-modal="true"
               aria-label="Admin side navigation"
-              className={`absolute inset-y-0 left-0 flex h-full w-[min(22rem,88vw)] flex-col overscroll-contain touch-none border-r border-teal-100 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out ${
+              className={`absolute inset-y-0 left-0 flex h-full w-[min(20rem,86vw)] flex-col overscroll-contain touch-none border-r border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/12 transition-transform duration-300 ease-out ${
                 mobileOpen ? "translate-x-0" : "-translate-x-full"
               }`}
             >
               {/* Drawer Top Header */}
-              <div className="flex h-16 shrink-0 items-center justify-between border-b border-teal-100 px-5">
+              <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-4">
                 <Link href="/admin" onClick={handleDrawerClose}>
-                  <BrandLockup context="admin" markClassName="h-8 w-8 shrink-0 drop-shadow-xs" />
+                  <BrandLockup context="admin" markClassName="h-9 w-9 shrink-0" hideTagline />
                 </Link>
                 <button
                   ref={closeButtonRef}
                   type="button"
                   onClick={handleDrawerClose}
                   aria-label="Close admin navigation"
-                  className="grid h-9 w-9 place-items-center rounded-xl bg-slate-100 text-sm font-bold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
                 >
                   ✕
                 </button>
               </div>
 
               {/* Drawer Navigation Links */}
-              <div ref={mobileNavRef} className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-5 space-y-6 [scrollbar-width:thin] [scrollbar-color:theme(colors.teal.100)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal-100 hover:[&::-webkit-scrollbar-thumb]:bg-teal-200">
+              <div ref={mobileNavRef} className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-4 space-y-4 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.200)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
                 <NavigationLinks
                   badges={badges}
                   onLinkClick={handleDrawerClose}
@@ -680,40 +675,37 @@ export function AdminNavigation(props: {
               </div>
 
               {/* Drawer Footer */}
-              <div className="shrink-0 border-t border-teal-100 bg-slate-50 p-4 space-y-3">
-                <div className="flex items-center gap-2.5 rounded-xl border border-teal-100 bg-white px-3 py-2">
-                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-teal-700 text-[11px] font-black text-white">
+              <div className="shrink-0 border-t border-slate-100 bg-white p-3.5 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#0a2922] text-[11px] font-bold text-white">
                     {initials}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-900 leading-snug break-words">
+                    <p className="text-xs font-semibold text-slate-900 leading-snug break-words">
                       {identity.displayName}
                     </p>
                     {userEmail && (
-                      <p className="text-[10px] font-medium text-slate-500 break-all leading-snug">
+                      <p className="text-[11px] text-slate-500 break-all leading-snug">
                         {userEmail}
                       </p>
                     )}
-                    <p className="mt-0.5 text-[10px] font-semibold text-teal-800">
-                      MFA Verified Session
-                    </p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 pt-0.5">
                   <Link
                     href="/"
                     target="_blank"
                     rel="noreferrer"
                     onClick={handleDrawerClose}
                     title={collapsed ? "Student portal (Open in new tab)" : "Student portal (Open in new tab)"}
-                    className="flex flex-1 items-center justify-between rounded-xl border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-teal-900 shadow-2xs hover:bg-teal-50"
+                    className="flex flex-1 items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100"
                   >
                     <span>Student portal</span>
-                    <span className="text-[10px] text-teal-700">↗</span>
+                    <span className="text-[11px] text-teal-800">↗</span>
                   </Link>
                   <LogoutButton
                     allowMultipleDevices
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200 bg-white px-3 text-xs font-bold text-teal-900 shadow-2xs hover:bg-teal-50 disabled:opacity-50"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50/80 hover:text-rose-700 disabled:opacity-50"
                   />
                 </div>
               </div>

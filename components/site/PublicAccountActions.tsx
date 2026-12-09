@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import LogoutButton from "@/components/admin/LogoutButton";
 import { resolveStudentDisplayInfo } from "@/lib/student-name";
 import { createClient } from "@/lib/supabase/client";
 
@@ -29,8 +28,9 @@ export function PublicAccountActions({
   initialDisplayName?: string;
 } = {}) {
   const [email, setEmail] = useState<string | null>(initialEmail ?? cachedAccount?.email ?? null);
+  const [displayName, setDisplayName] = useState<string>(initialDisplayName ?? cachedAccount?.displayName ?? "");
   const [accountReady, setAccountReady] = useState(initialEmail !== undefined || cachedAccount !== null);
-  const [isAdmin, setIsAdmin] = useState(initialIsAdmin || (cachedAccount?.isAdmin ?? false));
+  const [, setIsAdmin] = useState(initialIsAdmin || (cachedAccount?.isAdmin ?? false));
   const [activePurchases, setActivePurchases] = useState(cachedAccount?.activePurchases ?? 0);
   const [paidSalesEnabled, setPaidSalesEnabled] = useState(cachedPaidSales ?? false);
 
@@ -68,6 +68,7 @@ export function PublicAccountActions({
       });
 
       setEmail(userEmail);
+      setDisplayName(identity.displayName);
       setAccountReady(true);
 
       if (!userId) {
@@ -152,6 +153,11 @@ export function PublicAccountActions({
     };
   }, [initialDisplayName]);
 
+  const accountIdentity = resolveStudentDisplayInfo({
+    fullName: displayName || initialDisplayName,
+    email: email ?? undefined,
+  });
+
   return (
     <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
       {!accountReady ? (
@@ -181,24 +187,31 @@ export function PublicAccountActions({
               )}
             </Link>
           )}
-          <LogoutButton allowMultipleDevices={isAdmin} />
+          <div
+            className="inline-flex h-9 sm:h-10 min-w-0 shrink items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 sm:px-3 text-xs font-semibold text-[#0a2922]"
+            title={email}
+          >
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0a2922] text-[11px] font-bold text-white">
+              {accountIdentity.avatarLetter}
+            </span>
+            <span className="hidden sm:inline truncate max-w-28">{accountIdentity.firstName}</span>
+          </div>
         </>
       ) : (
         <>
           <Link
             href="/login"
             prefetch={true}
-            className="hidden h-10 shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 sm:inline-flex"
+            className="hidden h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 sm:inline-flex"
           >
             Login
           </Link>
           <Link
             href="/register"
             prefetch={true}
-            className="group/button inline-flex h-9 sm:h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[#0a2922] px-3 text-xs font-semibold text-white shadow-lg shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-[#11382f] hover:shadow-xl sm:pl-4 sm:pr-2 sm:text-sm"
+            className="inline-flex h-8 sm:h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-800 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-teal-900"
           >
             Create account
-            <span className="hidden h-7 w-7 place-items-center rounded-lg bg-[#ea580c] text-white transition group-hover/button:translate-x-0.5 sm:grid" aria-hidden="true">→</span>
           </Link>
         </>
       )}

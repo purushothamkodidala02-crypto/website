@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LogoutButton from "@/components/admin/LogoutButton";
 import { resolveStudentDisplayInfo } from "@/lib/student-name";
 
 const PATH_TITLES: Record<string, { parent?: string; title: string }> = {
@@ -141,7 +140,7 @@ export function AdminHeader({
         </nav>
       </div>
 
-      {/* Right: Student Portal, User Profile, Sign Out */}
+      {/* Right: Student Portal & User Profile */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-2.5 shrink-0">
 
         {/* Student Portal Quick Link */}
@@ -160,10 +159,10 @@ export function AdminHeader({
 
         {/* Admin User Info */}
         <div
-          className="hidden min-h-8 min-w-0 md:flex items-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/40 px-2.5 py-1 text-xs shadow-2xs"
+          className="hidden min-h-8 min-w-0 md:flex items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 py-1 text-xs"
           title={userEmail ? `${identity.displayName} (${userEmail})` : identity.displayName}
         >
-          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-teal-700 font-black text-white text-[10px]">
+          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0a2922] font-bold text-white text-[10px]">
             {initials}
           </div>
           <span className="font-bold text-slate-800 whitespace-nowrap lg:hidden">
@@ -173,12 +172,6 @@ export function AdminHeader({
             {identity.displayName}
           </span>
         </div>
-
-        {/* Logout */}
-        <LogoutButton
-          allowMultipleDevices
-          className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200 bg-white px-3 text-xs font-bold text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-950 disabled:opacity-50"
-        />
       </div>
     </header>
   );

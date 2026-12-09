@@ -95,13 +95,15 @@ test("logout button and header account controls stay centered and aligned across
 });
 
 test("admins stay signed in across multiple devices on sign-in, OTP, Google session completion, and local logout", async () => {
-  const [sessionComplete, emailOtpCallback, logoutBtn, adminHeader, accountActions, adminMfaForm] =
+  const [sessionComplete, emailOtpCallback, logoutBtn, adminHeader, adminNav, accountActions, publicMenu, adminMfaForm] =
     await Promise.all([
       read("app/auth/session/complete/route.ts"),
       read("app/auth/email-otp/callback/route.ts"),
       read("components/admin/LogoutButton.tsx"),
       read("components/admin/AdminHeader.tsx"),
+      read("components/admin/AdminNavigation.tsx"),
       read("components/site/PublicAccountActions.tsx"),
+      read("components/site/PublicNavigationMenu.tsx"),
       read("app/admin-mfa/AdminMfaForm.tsx"),
     ]);
 
@@ -117,10 +119,12 @@ test("admins stay signed in across multiple devices on sign-in, OTP, Google sess
   assert.match(emailOtpCallback, /profile\?\.role === "admin"/);
   assert.match(emailOtpCallback, /\/admin-mfa/);
 
-  // LogoutButton preserves other admin devices via allowMultipleDevices / admin route check
+  // Logout lives in sidebars (not top-of-page headers) and preserves other admin devices via allowMultipleDevices
   assert.match(logoutBtn, /allowMultipleDevices/);
   assert.match(logoutBtn, /if \(!preserveOtherDevices\)/);
-  assert.match(adminHeader, /allowMultipleDevices/);
-  assert.match(accountActions, /allowMultipleDevices=\{isAdmin\}/);
+  assert.doesNotMatch(adminHeader, /LogoutButton/);
+  assert.doesNotMatch(accountActions, /LogoutButton/);
+  assert.match(adminNav, /<LogoutButton[\s\S]*?allowMultipleDevices/);
+  assert.match(publicMenu, /<LogoutButton[\s\S]*?allowMultipleDevices=\{hasAdminRole\}/);
   assert.match(adminMfaForm, /allowMultipleDevices/);
 });
