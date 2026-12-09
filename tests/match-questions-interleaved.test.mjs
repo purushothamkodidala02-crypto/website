@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import test from "node:test";
 
+const require = createRequire(import.meta.url);
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("FormattedQuestionText.tsx implements interleaved matching list layout and header extraction", async () => {
@@ -159,4 +161,81 @@ test("FormattedQuestionText.tsx preserves Roman numeral lists starting with I. a
 
   assert.match(formatter, /!isPartOfList/);
   assert.match(formatter, /!\/\^\[iI\]\[\.\)\]\$\//);
+});
+
+test("FormattedQuestionText formats Telugu statement lists and trailing prompts identically to English", async () => {
+  const source = await read("components/questions/FormattedQuestionText.tsx");
+  const ts = require("typescript");
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+
+  const js = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      jsx: ts.JsxEmit.ReactJSX,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+
+  const mod = { exports: {} };
+  const fn = new Function("exports", "require", "module", "React", js);
+  fn(mod.exports, require, mod, React);
+  const { FormattedQuestionText } = mod.exports;
+
+  const variants = [
+    "రెండవ కర్ణాటక యుద్ధం (1749–1754) గురించి కింది ప్రకటనలను పరిశీలించండి: A. రాబర్ట్ క్లైవ్ ఆర్కాట్‌ను ఆక్రమించి రక్షించుకున్న ప్రసిద్ధ ఘటన ఈ యుద్ధంలో జరిగింది. B. ఇది ఐక్స్-లా-చాపెల్ సంధితో ముగిసింది. పై వాటిలో ఏది సరైనది?",
+    "రెండవ కర్ణాటక యుద్ధం (1749–1754) గురించి కింది ప్రకటనలను పరిశీలించండి:\n\nA. రాబర్ట్ క్లైవ్ ఆర్కాట్‌ను ఆక్రమించి రక్షించుకున్న ప్రసిద్ధ ఘటన ఈ యుద్ధంలో జరిగింది. B. ఇది ఐక్స్-లా-చాపెల్ సంధితో ముగిసింది. పై వాటిలో ఏది సరైనది?",
+    "రెండవ కర్ణాటక యుద్ధం (1749–1754) గురించి కింది ప్రకటనలను పరిశీలించండి:\nA. రాబర్ట్ క్లైవ్ ఆర్కాట్‌ను ఆక్రమించి రక్షించుకున్న ప్రసిద్ధ ఘటన ఈ యుద్ధంలో జరిగింది.\nB. ఇది ఐక్స్-లా-చాపెల్ సంధితో ముగిసింది.\nపై వాటిలో ఏది సరైనది?",
+  ];
+
+  for (const text of variants) {
+    const html = renderToStaticMarkup(React.createElement(FormattedQuestionText, { text }));
+    assert.match(html, /<strong[^>]*>A\.<\/strong>/);
+    assert.match(html, /<strong[^>]*>B\.<\/strong>/);
+    assert.match(html, /<p[^>]*>పై వాటిలో ఏది సరైనది\?<\/p>/);
+  }
+
+  const teluguDigitsHtml = renderToStaticMarkup(
+    React.createElement(FormattedQuestionText, {
+      text: "కింది ప్రకటనలను పరిశీలించండి: ౧. మొదటి ప్రకటన. ౨. రెండవ ప్రకటన. పై వాటిలో ఎన్ని సరైనవి?",
+    }),
+  );
+  assert.match(teluguDigitsHtml, /<strong[^>]*>౧\.<\/strong>/);
+  assert.match(teluguDigitsHtml, /<strong[^>]*>౨\.<\/strong>/);
+  assert.match(teluguDigitsHtml, /<p[^>]*>పై వాటిలో ఎన్ని సరైనవి\?<\/p>/);
+
+  const teluguLettersHtml = renderToStaticMarkup(
+    React.createElement(FormattedQuestionText, {
+      text: "కింది ప్రకటనలను పరిశీలించండి: ఎ. మొదటి అంశం. బి. రెండవ అంశం. పై వాటిలో ఏవి సరైనవి?",
+    }),
+  );
+  assert.match(teluguLettersHtml, /<strong[^>]*>ఎ\.<\/strong>/);
+  assert.match(teluguLettersHtml, /<strong[^>]*>బి\.<\/strong>/);
+  assert.match(teluguLettersHtml, /<p[^>]*>పై వాటిలో ఏవి సరైనవి\?<\/p>/);
+
+  const matchListHtml = renderToStaticMarkup(
+    React.createElement(FormattedQuestionText, {
+      text: "Match the Directive Principle of State Policy (List-I) with its constitutional category under Part IV (List-II): List-I: A. Promotion of cottage industries (Article 43), B. Equal justice and free legal aid (Article 39A), C. Uniform Civil Code (Article 44), D. Separation of Judiciary from Executive (Article 50). List-II: 1. Gandhian Principle, 2. Socialistic Principle, 3. Liberal-Intellectual Principle. Select the correct answer using the code given below:",
+    }),
+  );
+  assert.match(matchListHtml, />List-I<\/p>/);
+  assert.match(matchListHtml, />List-II<\/p>/);
+  assert.match(matchListHtml, />A\.<\/span><span>Promotion of cottage industries \(Article 43\)<\/span>/);
+  assert.match(matchListHtml, />D\.<\/span><span>Separation of Judiciary from Executive \(Article 50\)\.<\/span>/);
+  assert.match(matchListHtml, />1\.<\/span><span>Gandhian Principle<\/span>/);
+  assert.match(matchListHtml, />3\.<\/span><span>Liberal-Intellectual Principle\.<\/span>/);
+  assert.match(matchListHtml, /<p>Select the correct answer using the code given below:<\/p>/);
+
+  const teluguMatchListHtml = renderToStaticMarkup(
+    React.createElement(FormattedQuestionText, {
+      text: "ఆదేశిక సూత్రాలను (జాబితా-I) రాజ్యాంగంలోని భాగం IV క్రింద వాటి వర్గీకరణలతో (జాబితా-II) జతపరచండి: జాబితా-I: A. కుటీర పరిశ్రమల ప్రోత్సాహం (అధికరణ 43), B. సమాన న్యాయం మరియు ఉచిత న్యాయ సహాయం (అధికరణ 39A), C. ఉమ్మడి పౌర స్మృతి - UCC (అధికరణ 44), D. కార్యనిర్వాహక వర్గం నుండి న్యాయవ్యవస్థను వేరు చేయడం (అధికరణ 50). జాబితా-II: 1. గాంధేయ సూత్రం, 2. సామ్యవాద సూత్రం, 3. ఉదారవాద-మేధో సూత్రం. క్రింద ఇవ్వబడిన కోడ్ ఉపయోగించి సరైన సమాధానాన్ని ఎంచుకోండి:",
+    }),
+  );
+  assert.match(teluguMatchListHtml, />జాబితా-I<\/p>/);
+  assert.match(teluguMatchListHtml, />జాబితా-II<\/p>/);
+  assert.match(teluguMatchListHtml, />A\.<\/span><span>కుటీర పరిశ్రమల ప్రోత్సాహం \(అధికరణ 43\)<\/span>/);
+  assert.match(teluguMatchListHtml, />D\.<\/span><span>కార్యనిర్వాహక వర్గం నుండి న్యాయవ్యవస్థను వేరు చేయడం \(అధికరణ 50\)\.<\/span>/);
+  assert.match(teluguMatchListHtml, />1\.<\/span><span>గాంధేయ సూత్రం<\/span>/);
+  assert.match(teluguMatchListHtml, />3\.<\/span><span>ఉదారవాద-మేధో సూత్రం\.<\/span>/);
+  assert.match(teluguMatchListHtml, /<p>క్రింద ఇవ్వబడిన కోడ్ ఉపయోగించి సరైన సమాధానాన్ని ఎంచుకోండి:<\/p>/);
 });
