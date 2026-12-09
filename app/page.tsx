@@ -184,14 +184,14 @@ export default async function Home() {
   };
 
   return (
-    <main className="student-page relative min-h-screen bg-[#f6faf8] text-[#132621] w-full max-w-full overflow-x-hidden">
+    <main className="student-page relative flex min-h-screen flex-col bg-[#f6faf8] text-[#132621] w-full max-w-full overflow-x-hidden">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-[#eaf2ef]/70 via-[#f2f7f5]/40 to-transparent -z-10" />
       <JsonLd data={[websiteJsonLd, organizationJsonLd]} />
       <PublicHeader />
       <SurveyPopup survey={activeSurvey} />
 
       {/* Main Content Area */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8">
         {/* Hero Heading & Quick Search */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
           <div className="max-w-xl min-w-0">
@@ -356,35 +356,35 @@ export default async function Home() {
       </section>
 
       {/* Grounded, Professional Footer */}
-      <footer className="border-t border-[#e3ded2] bg-[#f5f2eb] text-[#4d4940]">
+      <footer className="mt-auto border-t border-slate-200/90 bg-[#f6faf8] text-slate-600">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <div className="max-w-md">
             <div className="flex items-center gap-3">
               <BrandMark className="h-9 w-9 shrink-0" />
               <div>
                 <p className="font-brand text-base font-bold text-[#0a2922]">Varadhi Prep</p>
-                <p className="text-xs text-[#625d52]">TG & AP State Competitive Exams Mock Tests</p>
+                <p className="text-xs text-slate-500">TG & AP State Competitive Exams Mock Tests</p>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-[#4d4940]">
+            <p className="mt-4 text-xs leading-relaxed text-slate-600">
               Syllabus-aligned computer-based mock tests for competitive exam aspirants across Telangana and Andhra Pradesh. Free practice for TGPRB Police Constable, TSPSC, APPSC, and TET.
             </p>
-            <p className="mt-4 text-xs text-[#6f6a5e]">
+            <p className="mt-4 text-xs text-slate-500">
               © {new Date().getFullYear()} Varadhi Prep. All rights reserved.
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#115e59]">Quick links</p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#2e2b25]">
-              <Link href="/mock-tests/telangana/police-constable-free-mock-test" className="hover:text-[#115e59] transition-colors">Police Constable Mock Tests</Link>
-              <Link href="/mock-tests/telangana/tg-tet-2026" className="hover:text-[#115e59] transition-colors">TG TET 2026</Link>
-              <Link href="/mock-tests/telangana" className="hover:text-[#115e59] transition-colors">Telangana Exams</Link>
-              <Link href="/mock-tests/andhra-pradesh" className="hover:text-[#115e59] transition-colors">Andhra Pradesh Exams</Link>
-              <Link href="/support" className="hover:text-[#115e59] transition-colors">Support</Link>
-              <Link href="/login" className="hover:text-[#115e59] transition-colors">Sign in</Link>
-              <Link href="/register" className="hover:text-[#115e59] transition-colors">Create account</Link>
-              <Link href="/privacy-policy" className="hover:text-[#115e59] transition-colors">Privacy</Link>
-              <Link href="/terms-and-conditions" className="hover:text-[#115e59] transition-colors">Terms</Link>
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-800">Quick links</p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+              <Link href="/mock-tests/telangana/police-constable-free-mock-test" className="hover:text-teal-800 transition-colors">Police Constable Mock Tests</Link>
+              <Link href="/mock-tests/telangana/tg-tet-2026" className="hover:text-teal-800 transition-colors">TG TET 2026</Link>
+              <Link href="/mock-tests/telangana" className="hover:text-teal-800 transition-colors">Telangana Exams</Link>
+              <Link href="/mock-tests/andhra-pradesh" className="hover:text-teal-800 transition-colors">Andhra Pradesh Exams</Link>
+              <Link href="/support" className="hover:text-teal-800 transition-colors">Support</Link>
+              <Link href="/login" className="hover:text-teal-800 transition-colors">Sign in</Link>
+              <Link href="/register" className="hover:text-teal-800 transition-colors">Create account</Link>
+              <Link href="/privacy-policy" className="hover:text-teal-800 transition-colors">Privacy</Link>
+              <Link href="/terms-and-conditions" className="hover:text-teal-800 transition-colors">Terms</Link>
             </div>
           </div>
         </div>

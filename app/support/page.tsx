@@ -347,35 +347,35 @@ export default function SupportPage() {
       </div>
 
       {/* Grounded, Professional Footer Matching Home Page */}
-      <footer className="mt-auto border-t border-[#e3ded2] bg-[#f5f2eb] text-[#4d4940]">
+      <footer className="mt-auto border-t border-slate-200/90 bg-[#f6faf8] text-slate-600">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <div className="max-w-md">
             <div className="flex items-center gap-3">
               <BrandMark className="h-9 w-9 shrink-0" />
               <div>
                 <p className="font-brand text-base font-bold text-[#0a2922]">Varadhi Prep</p>
-                <p className="text-xs text-[#625d52]">TG &amp; AP State Competitive Exams Mock Tests</p>
+                <p className="text-xs text-slate-500">TG &amp; AP State Competitive Exams Mock Tests</p>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-[#4d4940]">
+            <p className="mt-4 text-xs leading-relaxed text-slate-600">
               Syllabus-aligned computer-based mock tests for competitive exam aspirants across Telangana and Andhra Pradesh. Practice for TGPRB Police Constable, TSPSC, APPSC, and TET.
             </p>
-            <p className="mt-4 text-xs text-[#6f6a5e]">
+            <p className="mt-4 text-xs text-slate-500">
               © {new Date().getFullYear()} Varadhi Prep. All rights reserved.
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#115e59]">Quick links</p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#2e2b25]">
-              <Link href="/mock-tests/telangana/police-constable-free-mock-test" className="hover:text-[#115e59] transition-colors">Police Constable Mock Tests</Link>
-              <Link href="/mock-tests/telangana/tg-tet-2026" className="hover:text-[#115e59] transition-colors">TG TET 2026</Link>
-              <Link href="/mock-tests/telangana" className="hover:text-[#115e59] transition-colors">Telangana Exams</Link>
-              <Link href="/mock-tests/andhra-pradesh" className="hover:text-[#115e59] transition-colors">Andhra Pradesh Exams</Link>
-              <Link href="/support" className="hover:text-[#115e59] transition-colors">Support</Link>
-              <Link href="/login" className="hover:text-[#115e59] transition-colors">Sign in</Link>
-              <Link href="/register" className="hover:text-[#115e59] transition-colors">Create account</Link>
-              <Link href="/privacy-policy" className="hover:text-[#115e59] transition-colors">Privacy</Link>
-              <Link href="/terms-and-conditions" className="hover:text-[#115e59] transition-colors">Terms</Link>
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-800">Quick links</p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+              <Link href="/mock-tests/telangana/police-constable-free-mock-test" className="hover:text-teal-800 transition-colors">Police Constable Mock Tests</Link>
+              <Link href="/mock-tests/telangana/tg-tet-2026" className="hover:text-teal-800 transition-colors">TG TET 2026</Link>
+              <Link href="/mock-tests/telangana" className="hover:text-teal-800 transition-colors">Telangana Exams</Link>
+              <Link href="/mock-tests/andhra-pradesh" className="hover:text-teal-800 transition-colors">Andhra Pradesh Exams</Link>
+              <Link href="/support" className="hover:text-teal-800 transition-colors">Support</Link>
+              <Link href="/login" className="hover:text-teal-800 transition-colors">Sign in</Link>
+              <Link href="/register" className="hover:text-teal-800 transition-colors">Create account</Link>
+              <Link href="/privacy-policy" className="hover:text-teal-800 transition-colors">Privacy</Link>
+              <Link href="/terms-and-conditions" className="hover:text-teal-800 transition-colors">Terms</Link>
             </div>
           </div>
         </div>
