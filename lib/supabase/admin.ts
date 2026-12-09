@@ -1,8 +1,8 @@
-import "server-only";
+﻿import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 
-let cachedAdminClient: ReturnType<typeof createClient> | null = null;
+let cachedAdminClient: ReturnType<typeof createClient<any>> | null = null;
 
 function resolveServiceRoleKey(): string | undefined {
   let key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -27,6 +27,6 @@ export function createAdminClient() {
   if (!url || !serviceRoleKey) {
     throw new Error("This secure service is not configured yet. Add SUPABASE_SERVICE_ROLE_KEY in the production environment.");
   }
-  cachedAdminClient = createClient(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  cachedAdminClient = createClient<any>(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
   return cachedAdminClient;
 }

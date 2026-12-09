@@ -1,4 +1,4 @@
-import { createPublicClient } from "@/lib/supabase/public";
+﻿import { createPublicClient } from "@/lib/supabase/public";
 import type { createClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { categoryUrl, examUrl, mockTestUrl, paperUrl, specializationUrl, stateUrl, subjectUrl, UUID_PATTERN } from "@/lib/public-urls";
@@ -7,7 +7,7 @@ type Row = Record<string, string | null> & { id: string; slug: string };
 type Query = { eq(column: string, value: string): Query; in(column: string, values: string[]): Query; limit(count: number): Query; maybeSingle(): Promise<{ data: Row | null }> };
 
 async function entity(
-  supabase: ReturnType<typeof createClient>,
+  supabase: ReturnType<typeof createClient<any>>,
   table: string,
   entityType: string,
   token: string,
@@ -37,7 +37,7 @@ function keepNonStructuralQuery(request: NextRequest, destination: string) {
   return url;
 }
 
-async function contextFromTest(supabase: ReturnType<typeof createClient>, testToken: string) {
+async function contextFromTest(supabase: ReturnType<typeof createClient<any>>, testToken: string) {
   const test = await entity(supabase, "mock_tests", "mock_test", testToken, "id, slug, paper_id");
   if (!test?.paper_id) return null;
   const paper = await entity(supabase, "papers", "paper", test.paper_id, "id, slug, exam_group_id");

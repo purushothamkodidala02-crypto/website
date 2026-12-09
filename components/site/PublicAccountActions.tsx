@@ -188,13 +188,10 @@ export function PublicAccountActions({
             </Link>
           )}
           <div
-            className="inline-flex h-9 sm:h-10 min-w-0 shrink items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 sm:px-3 text-xs font-semibold text-[#0a2922]"
+            className="hidden sm:inline-flex h-9 sm:h-10 min-w-0 shrink items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 sm:px-3 text-xs font-semibold text-[#0a2922]"
             title={email}
           >
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0a2922] text-[11px] font-bold text-white">
-              {accountIdentity.avatarLetter}
-            </span>
-            <span className="hidden sm:inline truncate max-w-28">{accountIdentity.firstName}</span>
+            <span className="truncate max-w-28">{accountIdentity.firstName}</span>
           </div>
         </>
       ) : (

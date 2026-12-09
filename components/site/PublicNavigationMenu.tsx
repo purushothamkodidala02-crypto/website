@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,11 +24,6 @@ const getServerSnapshot = () => false;
 export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [navigatingHref, setNavigatingHref] = useState<string | null>(null);
-
-  useEffect(() => {
-    setNavigatingHref(null);
-  }, [pathname]);
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
   const [hasUser, setHasUser] = useState(false);
@@ -112,17 +107,13 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
     const isCurrentPage = item.href === "/"
       ? pathname === "/"
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
-    const isNavigating = navigatingHref === item.href;
 
     return (
       <Link
         key={item.href}
         href={item.href}
         prefetch={true}
-        onClick={() => {
-          setNavigatingHref(item.href);
-          setOpen(false);
-        }}
+        onClick={() => setOpen(false)}
         aria-current={isCurrentPage ? "page" : undefined}
         className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] transition-colors ${
           isCurrentPage
@@ -134,14 +125,6 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
           <NavigationIcon name={item.icon} />
         </span>
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
-        {isNavigating && (
-          <span className={`ml-auto flex items-center ${isCurrentPage ? "text-white" : "text-teal-800"}`}>
-            <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
-          </span>
-        )}
       </Link>
     );
   };

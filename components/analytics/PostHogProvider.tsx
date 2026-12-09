@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useState, Suspense, type ComponentType } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { PostHog } from "posthog-js";
 import type { Session } from "@supabase/supabase-js";
@@ -12,10 +12,7 @@ declare global {
 }
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-  const [phState, setPhState] = useState<{
-    client: PostHog;
-    Provider: ComponentType<{ client: PostHog; children: React.ReactNode }>;
-  } | null>(null);
+  const [client, setClient] = useState<PostHog | null>(null);
 
   useEffect(() => {
     const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -24,57 +21,70 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
 
-    Promise.all([
-      import("posthog-js"),
-      import("posthog-js/react"),
-      import("@/lib/supabase/client"),
-    ]).then(([{ default: posthog }, { PostHogProvider: PHProvider }, { createClient }]) => {
-      if (!active) return;
+    const init = () => {
+      Promise.all([
+        import("posthog-js"),
+        import("@/lib/supabase/client"),
+      ]).then(([{ default: posthog }, { createClient }]) => {
+        if (!active) return;
 
-      posthog.init(posthogKey, {
-        api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-        person_profiles: "identified_only",
-        capture_pageview: false,
-        disable_session_recording: true,
+        posthog.init(posthogKey, {
+          api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+          person_profiles: "identified_only",
+          capture_pageview: false,
+          disable_session_recording: true,
+        });
+        window.posthog = posthog;
+
+        const supabase = createClient();
+        const updateIdentity = async (session: Session | null) => {
+          if (session?.user) {
+            posthog.identify(session.user.id, { email: session.user.email });
+          } else {
+            posthog.reset();
+          }
+        };
+
+        supabase.auth.getSession().then(({ data }) => updateIdentity(data.session));
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+          updateIdentity(session);
+        });
+        unsubscribe = () => listener.subscription.unsubscribe();
+
+        setClient(posthog);
       });
+    };
 
-      const supabase = createClient();
-      const updateIdentity = async (session: Session | null) => {
-        if (session?.user) {
-          posthog.identify(session.user.id, { email: session.user.email });
-        } else {
-          posthog.reset();
-        }
-      };
-
-      supabase.auth.getSession().then(({ data }) => updateIdentity(data.session));
-      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-        updateIdentity(session);
-      });
-      unsubscribe = () => listener.subscription.unsubscribe();
-
-      setPhState({ client: posthog, Provider: PHProvider });
-    });
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(init, { timeout: 2000 });
+    } else {
+      timerId = setTimeout(init, 1500);
+    }
 
     return () => {
       active = false;
+      if (idleId !== undefined && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        clearTimeout(timerId);
+      }
       if (unsubscribe) unsubscribe();
     };
   }, []);
 
-  if (!phState) {
-    return <>{children}</>;
-  }
-
-  const { Provider, client } = phState;
   return (
-    <Provider client={client}>
-      <Suspense fallback={null}>
-        <PostHogPageView client={client} />
-      </Suspense>
+    <>
       {children}
-    </Provider>
+      {client ? (
+        <Suspense fallback={null}>
+          <PostHogPageView client={client} />
+        </Suspense>
+      ) : null}
+    </>
   );
 }
 
