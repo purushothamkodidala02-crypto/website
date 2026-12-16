@@ -163,7 +163,7 @@ test("FormattedQuestionText.tsx preserves Roman numeral lists starting with I. a
   assert.match(formatter, /!\/\^\[iI\]\[\.\)\]\$\//);
 });
 
-test("FormattedQuestionText formats Telugu statement lists and trailing prompts identically to English", async () => {
+async function loadFormattedQuestionText() {
   const source = await read("components/questions/FormattedQuestionText.tsx");
   const ts = require("typescript");
   const React = require("react");
@@ -180,7 +180,15 @@ test("FormattedQuestionText formats Telugu statement lists and trailing prompts 
   const mod = { exports: {} };
   const fn = new Function("exports", "require", "module", "React", js);
   fn(mod.exports, require, mod, React);
-  const { FormattedQuestionText } = mod.exports;
+  return {
+    React,
+    renderToStaticMarkup,
+    FormattedQuestionText: mod.exports.FormattedQuestionText,
+  };
+}
+
+test("FormattedQuestionText formats Telugu statement lists and trailing prompts identically to English", async () => {
+  const { React, renderToStaticMarkup, FormattedQuestionText } = await loadFormattedQuestionText();
 
   const variants = [
     "రెండవ కర్ణాటక యుద్ధం (1749–1754) గురించి కింది ప్రకటనలను పరిశీలించండి: A. రాబర్ట్ క్లైవ్ ఆర్కాట్‌ను ఆక్రమించి రక్షించుకున్న ప్రసిద్ధ ఘటన ఈ యుద్ధంలో జరిగింది. B. ఇది ఐక్స్-లా-చాపెల్ సంధితో ముగిసింది. పై వాటిలో ఏది సరైనది?",
@@ -238,4 +246,31 @@ test("FormattedQuestionText formats Telugu statement lists and trailing prompts 
   assert.match(teluguMatchListHtml, />1\.<\/span><span>గాంధేయ సూత్రం<\/span>/);
   assert.match(teluguMatchListHtml, />3\.<\/span><span>ఉదారవాద-మేధో సూత్రం\.<\/span>/);
   assert.match(teluguMatchListHtml, /<p>క్రింద ఇవ్వబడిన కోడ్ ఉపయోగించి సరైన సమాధానాన్ని ఎంచుకోండి:<\/p>/);
+});
+
+test("FormattedQuestionText preserves decimal numbers ending a sentence without splitting into numbered lists", async () => {
+  const { React, renderToStaticMarkup, FormattedQuestionText } = await loadFormattedQuestionText();
+
+  const englishDecimal =
+    "The average of 6 consecutive integers is 19.5. What is the average of the first and the last of these integers?";
+  const englishHtml = renderToStaticMarkup(React.createElement(FormattedQuestionText, { text: englishDecimal }));
+  assert.match(englishHtml, /is 19\.5\. What is the average/);
+  assert.doesNotMatch(englishHtml, /<strong[^>]*>5\.<\/strong>/);
+
+  const teluguDecimal =
+    "6 వరుస పూర్ణ సంఖ్యల సగటు 19.5. మొదటి మరియు చివరి పూర్ణ సంఖ్యల సగటు ఎంత?";
+  const teluguHtml = renderToStaticMarkup(React.createElement(FormattedQuestionText, { text: teluguDecimal }));
+  assert.match(teluguHtml, /సగటు 19\.5\. మొదటి మరియు చివరి/);
+  assert.doesNotMatch(teluguHtml, /<strong[^>]*>5\.<\/strong>/);
+
+  const multipleDecimals = "First is 19.1. Next is 19.2. End.";
+  const multipleHtml = renderToStaticMarkup(React.createElement(FormattedQuestionText, { text: multipleDecimals }));
+  assert.match(multipleHtml, /First is 19\.1\. Next is 19\.2\. End\./);
+  assert.doesNotMatch(multipleHtml, /<strong[^>]*>1\.<\/strong>/);
+
+  const decimalBeforeList = "Value is 1.5. 1. Statement one. 2. Statement two.";
+  const listHtml = renderToStaticMarkup(React.createElement(FormattedQuestionText, { text: decimalBeforeList }));
+  assert.match(listHtml, /<p[^>]*>Value is 1\.5\.<\/p>/);
+  assert.match(listHtml, /<strong[^>]*>1\.<\/strong>/);
+  assert.match(listHtml, /<strong[^>]*>2\.<\/strong>/);
 });
