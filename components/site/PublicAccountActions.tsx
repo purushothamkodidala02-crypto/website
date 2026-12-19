@@ -164,7 +164,7 @@ export function PublicAccountActions({
         <div
           role="status"
           aria-label="Loading account options"
-          className="h-9 w-20 sm:h-10 sm:w-40 animate-pulse rounded-xl bg-slate-100 motion-reduce:animate-none"
+          className="h-9 w-16 sm:w-28 animate-pulse rounded-full bg-slate-100 motion-reduce:animate-none"
         />
       ) : email ? (
         <>
@@ -173,25 +173,25 @@ export function PublicAccountActions({
               href="/dashboard/passes"
               prefetch={true}
               aria-label={`My purchases${activePurchases ? `, ${activePurchases} active` : ""}`}
-              className="relative inline-flex h-9 sm:h-10 min-h-[38px] sm:min-h-[40px] shrink-0 items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 text-xs sm:text-sm font-bold text-slate-700 transition hover:border-teal-300 hover:text-teal-800"
+              className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 sm:px-3.5 text-xs font-medium text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
             >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.8">
                 <path d="M6 8h12l-1 12H7L6 8Z" />
                 <path d="M9 9V6a3 3 0 0 1 6 0v3" />
               </svg>
               <span className="hidden md:inline">Purchases</span>
               {activePurchases > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-teal-600 px-1 text-[10px] font-black text-white">
+                <span className="grid h-4 min-w-4 place-items-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
                   {activePurchases}
                 </span>
               )}
             </Link>
           )}
           <div
-            className="hidden sm:inline-flex h-9 sm:h-10 min-w-0 shrink items-center gap-2 rounded-xl border border-[#dce7e2] bg-[#f6faf8] px-2.5 sm:px-3 text-xs font-semibold text-[#0a2922]"
+            className="hidden sm:inline-flex h-9 min-w-0 shrink items-center rounded-full border border-slate-200 bg-white px-4 text-[13px] font-medium text-slate-800"
             title={email}
           >
-            <span className="truncate max-w-28">{accountIdentity.firstName}</span>
+            <span className="truncate max-w-28 lg:max-w-36">{accountIdentity.firstName}</span>
           </div>
         </>
       ) : (
@@ -199,14 +199,14 @@ export function PublicAccountActions({
           <Link
             href="/login"
             prefetch={true}
-            className="hidden h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 sm:inline-flex"
+            className="hidden sm:inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
             Login
           </Link>
           <Link
             href="/register"
             prefetch={true}
-            className="inline-flex h-8 sm:h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-800 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-teal-900"
+            className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#0a2922] px-3.5 sm:px-4 text-xs sm:text-[13px] font-semibold text-white transition hover:bg-teal-900 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
             Create account
           </Link>

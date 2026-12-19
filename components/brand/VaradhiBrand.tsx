@@ -22,7 +22,9 @@ export function BrandMark({ className = "h-11 w-11", preload = false }: BrandMar
 
 type BrandLockupProps = {
   context?: "public" | "admin";
+  className?: string;
   markClassName?: string;
+  titleClassName?: string;
   showTagline?: boolean;
   hideTagline?: boolean;
   tagline?: string;
@@ -30,7 +32,9 @@ type BrandLockupProps = {
 
 export function BrandLockup({
   context = "public",
+  className,
   markClassName,
+  titleClassName,
   showTagline = false,
   hideTagline = false,
   tagline,
@@ -39,10 +43,14 @@ export function BrandLockup({
   const resolvedTagline = tagline ?? (admin ? "Admin workspace" : "TG & AP Competitive Exams Mock Tests");
 
   return (
-    <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+    <span className={`flex min-w-0 items-center ${className ?? "gap-2.5 sm:gap-3"}`}>
       <BrandMark preload className={markClassName ?? "h-9 w-9 sm:h-10 sm:w-10 shrink-0"} />
       <span className="min-w-0 leading-none">
-        <span className="font-brand block whitespace-nowrap text-[1.06rem] font-bold tracking-[-0.025em] sm:text-[1.22rem] text-[#0a2922]">
+        <span
+          className={`font-brand block whitespace-nowrap font-bold tracking-[-0.025em] text-[#0a2922] ${
+            titleClassName ?? "text-[1.06rem] sm:text-[1.22rem]"
+          }`}
+        >
           Varadhi Prep
         </span>
         {!hideTagline && (

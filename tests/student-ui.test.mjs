@@ -331,3 +331,21 @@ test("responsive viewport resizing protections stay enforced across public, stud
   assert.match(resumeBanner, /lg:flex-row lg:items-center lg:justify-between/);
   assert.match(questionBank, /sm:min-w-\[240px\]/);
 });
+test("public header adapts cleanly across mobile, tablet, and desktop screen sizes", async () => {
+  const [header, navMenu, accountActions, brand] = await Promise.all([
+    read("components/site/PublicHeader.tsx"),
+    read("components/site/PublicNavigationMenu.tsx"),
+    read("components/site/PublicAccountActions.tsx"),
+    read("components/brand/VaradhiBrand.tsx"),
+  ]);
+
+  assert.match(header, /grid w-full grid-cols-\[auto_1fr_auto\] sm:grid-cols-\[1fr_auto_1fr\]/);
+  assert.doesNotMatch(header, /PublicDesktopNav/);
+  assert.match(header, /hideTagline/);
+  assert.doesNotMatch(navMenu, />Menu</);
+  assert.match(navMenu, /aria-label="Open navigation menu"/);
+  assert.match(navMenu, /aria-label="Sidebar"/);
+  assert.match(accountActions, /rounded-full border border-slate-200/);
+  assert.doesNotMatch(accountActions, /avatarLetter/);
+  assert.match(brand, /titleClassName/);
+});

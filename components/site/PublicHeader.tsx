@@ -15,10 +15,10 @@ export function PublicHeader({ compact = false }: PublicHeaderProps) {
     { href: "/support", label: "Support", icon: "support" as const },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e4ece8] bg-white/95 shadow-[0_4px_20px_rgba(10,41,34,0.04)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
       <div
-        className={`mx-auto grid w-full max-w-[90rem] grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] sm:gap-4 sm:px-6 lg:px-8 ${
-          compact ? "py-2.5 sm:py-3" : "py-2.5 sm:py-3.5"
+        className={`grid w-full grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.5rem,env(safe-area-inset-right,0px))] sm:gap-4 sm:px-4 ${
+          compact ? "min-h-14 py-1.5 sm:min-h-[3.75rem]" : "min-h-14 py-2 sm:min-h-16"
         }`}
       >
         <div className="justify-self-start">
@@ -27,13 +27,18 @@ export function PublicHeader({ compact = false }: PublicHeaderProps) {
 
         <Link
           href="/"
-          className="group justify-self-center flex min-w-0 items-center justify-center"
+          className="group justify-self-center flex min-w-0 items-center justify-center rounded-lg px-1 py-0.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           aria-label="Varadhi Prep home"
         >
-          <BrandLockup hideTagline markClassName="h-8 w-8 sm:h-10 sm:w-10 shrink-0" />
+          <BrandLockup
+            hideTagline
+            className="gap-2.5"
+            markClassName="h-8 w-8 shrink-0 rounded-lg sm:h-9 sm:w-9"
+            titleClassName="text-[clamp(1.04rem,0.92rem+0.5vw,1.34rem)] tracking-[-0.025em]"
+          />
         </Link>
 
-        <div className="justify-self-end">
+        <div className="justify-self-end min-w-0">
           <PublicAccountActions />
         </div>
       </div>

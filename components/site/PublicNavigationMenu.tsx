@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,6 +26,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
+  const [authChecked, setAuthChecked] = useState(false);
   const [hasUser, setHasUser] = useState(false);
   const [hasAdminRole, setHasAdminRole] = useState(false);
   const menuId = useId();
@@ -51,6 +52,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
     const updateAccount = async (userId?: string) => {
       if (!active) return;
       setHasUser(Boolean(userId));
+      setAuthChecked(true);
       if (!userId) {
         setHasAdminRole(false);
         return;
@@ -85,7 +87,7 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!open) return;
@@ -109,23 +111,27 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
     return (
-      <Link
-        key={item.href}
-        href={item.href}
-        prefetch={true}
-        onClick={() => setOpen(false)}
-        aria-current={isCurrentPage ? "page" : undefined}
-        className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] transition-colors ${
-          isCurrentPage
-            ? "bg-teal-800 font-semibold text-white shadow-xs"
-            : "font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-950"
-        }`}
-      >
-        <span className={`shrink-0 transition-colors ${isCurrentPage ? "text-white" : "text-slate-500 group-hover:text-teal-800"}`}>
-          <NavigationIcon name={item.icon} />
-        </span>
-        <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      </Link>
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          prefetch={true}
+          onClick={() => setOpen(false)}
+          aria-current={isCurrentPage ? "page" : undefined}
+          className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+            isCurrentPage
+              ? "bg-teal-800 font-semibold text-white shadow-xs forced-colors:border-2"
+              : "font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-950"
+          }`}
+        >
+          <span className={`shrink-0 transition-colors ${isCurrentPage ? "text-white" : "text-slate-500 group-hover:text-teal-800"}`}>
+            <NavigationIcon name={item.icon} />
+          </span>
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          {isCurrentPage && (
+            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/90" />
+          )}
+        </Link>
+      </li>
     );
   };
 
@@ -148,18 +154,18 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="Open navigation menu"
-        className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-[#0a2922] transition-colors hover:bg-slate-100/90 hover:text-teal-800"
+        className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-lg text-[#0a2922] transition-colors hover:bg-slate-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
           className="h-5 w-5 fill-none stroke-current"
-          strokeWidth="1.9"
+          strokeWidth="1.8"
           strokeLinecap="round"
         >
-          <path d="M4 6.75h16" />
-          <path d="M4 12h11.5" />
-          <path d="M4 17.25h14.5" />
+          <path d="M4 7h16" />
+          <path d="M4 12h16" />
+          <path d="M4 17h16" />
         </svg>
       </button>
 
@@ -177,10 +183,10 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
           aria-modal="true"
           aria-label="Site navigation"
           inert={!open}
-          className={`absolute left-0 top-0 flex h-dvh w-[min(19.5rem,85vw)] flex-col overscroll-contain touch-none border-r border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/12 transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute left-0 top-0 flex h-dvh w-[min(19.5rem,85dvw)] flex-col overscroll-contain touch-none border-r border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/12 transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5">
-            <Link href="/" onClick={closeMenu} className="min-w-0">
+            <Link href="/" onClick={closeMenu} className="min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
               <BrandLockup context="public" markClassName="h-9 w-9 shrink-0" hideTagline />
             </Link>
             <button
@@ -188,33 +194,50 @@ export function PublicNavigationMenu({ items }: { items: NavigationItem[] }) {
               type="button"
               onClick={closeMenu}
               aria-label="Close navigation menu"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
             >
               ×
             </button>
           </div>
 
-          <nav ref={navRef} className="font-sans flex-1 overflow-y-auto overscroll-contain px-3.5 py-4" aria-label="Sidebar navigation">
-            <div className="space-y-1">
+          <nav ref={navRef} className="font-sans flex-1 overflow-y-auto overscroll-contain px-3.5 py-4" aria-label="Sidebar">
+            <ul className="space-y-1">
               {items.map(renderNavLink)}
-            </div>
+            </ul>
 
             {accountItems.length > 0 && (
               <div className="mt-4 border-t border-slate-100 pt-4">
-                <div className="space-y-1">
+                <ul className="space-y-1">
                   {accountItems.map(renderNavLink)}
-                </div>
+                </ul>
               </div>
             )}
           </nav>
 
           <div className="shrink-0 space-y-2.5 border-t border-slate-100 bg-white px-4 py-4">
-            {hasUser && (
+            {hasUser ? (
               <LogoutButton
                 allowMultipleDevices={hasAdminRole}
                 className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50/80 hover:text-rose-700 disabled:opacity-50"
               />
-            )}
+            ) : authChecked ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-800 px-3 text-xs font-semibold text-white transition hover:bg-teal-900"
+                >
+                  Create account
+                </Link>
+              </div>
+            ) : null}
             <p className="text-center text-xs leading-5 text-slate-500">
               Need help?{" "}
               <a href="mailto:support@varadhiprep.in" className="font-semibold text-teal-800 hover:underline">
